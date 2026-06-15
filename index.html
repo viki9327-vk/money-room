@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>安教練 金錢管理室 · 收支預算表</title>
+<style>
+  :root{
+    --navy:#15233b; --navy2:#1f3357; --orange:#f08a24; --orange-d:#d9760f;
+    --bg:#f4f6fa; --card:#ffffff; --line:#e3e8f0; --ink:#23303f; --mut:#7a879a;
+    --green:#2e9e6b; --red:#e0533d; --amber:#e8a33d;
+    --shadow:0 1px 3px rgba(21,35,59,.08),0 4px 16px rgba(21,35,59,.06);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+    font-size:15px; line-height:1.5;
+  }
+  .wrap{max-width:1180px; margin:0 auto; padding:0 18px 80px;}
+
+  /* ---------- header ---------- */
+  header.top{
+    background:linear-gradient(135deg,var(--navy),var(--navy2));
+    color:#fff; padding:18px 0; margin-bottom:18px;
+    box-shadow:var(--shadow);
+  }
+  header.top .wrap{padding-bottom:0; display:flex; flex-wrap:wrap; align-items:center; gap:14px 22px;}
+  .brand h1{font-size:20px; margin:0; letter-spacing:.5px;}
+  .brand p{margin:2px 0 0; font-size:12.5px; color:#b9c6dd;}
+  .brand .dot{color:var(--orange); font-weight:700;}
+  .top-actions{margin-left:auto; display:flex; flex-wrap:wrap; gap:8px; align-items:center;}
+
+  /* ---------- buttons ---------- */
+  button{font-family:inherit; cursor:pointer; border:none; border-radius:8px; font-size:13.5px; transition:.12s;}
+  button:active{transform:translateY(1px)}
+  .btn{padding:8px 13px; background:#fff; color:var(--navy); border:1px solid var(--line); font-weight:600;}
+  .btn:hover{background:#f0f3f9}
+  .btn-ghost{background:rgba(255,255,255,.12); color:#fff; border:1px solid rgba(255,255,255,.25);}
+  .btn-ghost:hover{background:rgba(255,255,255,.22)}
+  .btn-orange{background:var(--orange); color:#fff;}
+  .btn-orange:hover{background:var(--orange-d)}
+  .btn-danger{background:#fff; color:var(--red); border:1px solid #f3c4bb;}
+  .btn-danger:hover{background:#fdeeeb}
+  .btn-add{background:#eef6f1; color:var(--green); border:1px dashed #a8d8c0; width:100%; padding:9px; font-weight:600;}
+  .btn-add:hover{background:#e3f1ea}
+  .icon-del{background:transparent; color:#c2ccdb; padding:4px 8px; font-size:16px; line-height:1;}
+  .icon-del:hover{color:var(--red)}
+  select,input{font-family:inherit; font-size:14px;}
+  select.yr{padding:8px 10px; border-radius:8px; border:1px solid rgba(255,255,255,.3); background:var(--navy2); color:#fff; font-weight:600;}
+
+  /* ---------- help ---------- */
+  details.help{background:var(--card); border:1px solid var(--line); border-radius:12px; margin-bottom:18px; box-shadow:var(--shadow);}
+  details.help summary{padding:13px 18px; cursor:pointer; font-weight:600; color:var(--navy); list-style:none;}
+  details.help summary::-webkit-details-marker{display:none}
+  details.help summary::before{content:"▸ "; color:var(--orange);}
+  details.help[open] summary::before{content:"▾ ";}
+  .help-body{padding:0 20px 18px; color:#43525f; font-size:13.5px; line-height:1.75;}
+  .help-body b{color:var(--navy)}
+  .help-body .tag{display:inline-block; background:#eef2f8; border-radius:5px; padding:1px 7px; margin:0 2px; font-size:12.5px;}
+
+  /* ---------- toolbar (year/month controls) ---------- */
+  .controls{display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:14px;}
+  .ctl{display:flex; align-items:center; gap:7px; font-size:13px; color:var(--mut);}
+  .ctl input[type=number]{width:60px; padding:6px 8px; border:1px solid var(--line); border-radius:7px; text-align:center;}
+
+  .months{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:18px;}
+  .mtab{padding:7px 14px; background:#fff; border:1px solid var(--line); border-radius:20px; font-size:13.5px; color:var(--mut); font-weight:600;}
+  .mtab:hover{border-color:var(--orange)}
+  .mtab.active{background:var(--navy); color:#fff; border-color:var(--navy);}
+
+  /* ---------- KPI dashboard ---------- */
+  .kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px;}
+  .kpi{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; box-shadow:var(--shadow);}
+  .kpi .lab{font-size:12.5px; color:var(--mut); margin-bottom:6px; display:flex; align-items:center; gap:5px;}
+  .kpi .val{font-size:23px; font-weight:700; color:var(--navy); letter-spacing:.3px;}
+  .kpi .sub{font-size:11.5px; color:var(--mut); margin-top:3px;}
+  .kpi.warn .val{color:var(--red)}
+  .kpi.good .val{color:var(--green)}
+  .flow-note{font-size:11.5px; margin-top:4px; font-weight:600;}
+  .kpi-in{width:100%; font-size:22px; font-weight:700; color:var(--navy); border:1px solid var(--line); border-radius:7px; padding:3px 8px; background:#f7f9fc; letter-spacing:.3px;}
+  .kpi-in:focus{outline:none; border-color:var(--orange); background:#fff;}
+  .locked-nm{font-weight:600; color:var(--navy);}
+  .lock-ic{color:#b6c0d0; font-size:14px;}
+
+  /* ---------- panels ---------- */
+  .panel{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:0; margin-bottom:20px; box-shadow:var(--shadow); overflow:hidden;}
+  .panel-h{display:flex; align-items:center; gap:10px; padding:14px 18px; border-bottom:1px solid var(--line);}
+  .panel-h .badge{width:30px; height:30px; border-radius:8px; display:grid; place-items:center; color:#fff; font-weight:800; font-size:15px;}
+  .badge.A{background:var(--orange)} .badge.B{background:var(--navy)} .badge.C{background:var(--green)}
+  .panel-h h2{font-size:16px; margin:0;}
+  .panel-h .hint{font-size:12px; color:var(--mut); font-weight:400;}
+  .panel-h .sum{margin-left:auto; font-size:13px; color:var(--mut);}
+  .panel-h .sum b{color:var(--navy); font-size:16px;}
+  .panel-body{padding:6px 16px 16px;}
+
+  table{width:100%; border-collapse:collapse;}
+  th{font-size:12px; color:var(--mut); font-weight:600; text-align:right; padding:9px 10px; border-bottom:1px solid var(--line);}
+  th.l{text-align:left}
+  td{padding:6px 10px; border-bottom:1px solid #f0f3f8; text-align:right;}
+  td.l{text-align:left}
+  tr:last-child td{border-bottom:none}
+  .nm-in{width:100%; border:none; background:transparent; padding:6px 4px; font-size:14px; color:var(--ink); border-radius:6px;}
+  .nm-in:hover,.nm-in:focus{background:#f5f8fc; outline:none}
+  .num-in{width:92px; border:1px solid transparent; background:#f7f9fc; padding:6px 8px; text-align:right; border-radius:7px; font-size:14px; color:var(--ink);}
+  .num-in:focus{outline:none; border-color:var(--orange); background:#fff;}
+  .num-in.ro{background:transparent; color:var(--mut);}
+  .diff.pos{color:var(--green); font-weight:600}
+  .diff.neg{color:var(--red); font-weight:600}
+  .col-w{width:108px}
+
+  /* ---------- B summary cards ---------- */
+  .sumtable .cards{display:grid; grid-template-columns:repeat(2,1fr); gap:12px; padding:14px 16px;}
+  .scard{border:1px solid var(--line); border-radius:11px; padding:13px 14px; background:#fcfdff;}
+  .scard .row1{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:9px;}
+  .scard .nm{font-weight:600; font-size:14.5px; color:var(--navy);}
+  .scard .rem{font-size:13px;}
+  .scard .rem b{font-size:18px;}
+  .rem.ok b{color:var(--green)} .rem.low b{color:var(--amber)} .rem.over b{color:var(--red)}
+  .bar{height:9px; background:#eef1f6; border-radius:6px; overflow:hidden; margin-bottom:7px;}
+  .bar > i{display:block; height:100%; border-radius:6px;}
+  .bar i.ok{background:var(--green)} .bar i.low{background:var(--amber)} .bar i.over{background:var(--red)}
+  .scard .row3{display:flex; justify-content:space-between; font-size:11.5px; color:var(--mut);}
+  .scard .badge-over{color:var(--red); font-weight:700;}
+  .scard .badge-done{color:var(--green); font-weight:700;}
+
+  .empty{padding:18px; text-align:center; color:var(--mut); font-size:13px;}
+  footer{text-align:center; color:var(--mut); font-size:12px; margin-top:30px;}
+  .toast{position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--navy); color:#fff; padding:11px 20px; border-radius:10px; font-size:14px; box-shadow:0 6px 24px rgba(0,0,0,.25); opacity:0; pointer-events:none; transition:.25s; z-index:50;}
+  .toast.show{opacity:1}
+  /* ---------- annual settlement ---------- */
+  .mtab.tab-annual{background:#fff4e8; color:var(--orange-d); border-color:#f6cfa0;}
+  .mtab.tab-annual.active{background:var(--orange); color:#fff; border-color:var(--orange);}
+  .hero{background:linear-gradient(135deg,var(--navy),var(--navy2)); color:#fff; border-radius:16px; padding:30px 26px; text-align:center; box-shadow:var(--shadow); margin-bottom:20px;}
+  .hero .cap{font-size:14px; color:#b9c6dd; letter-spacing:1px;}
+  .hero .big{font-size:48px; font-weight:800; letter-spacing:.5px; margin:8px 0 4px; line-height:1.1;}
+  .hero .big.neg{color:#ffb3a6;}
+  .hero .rate{display:inline-block; margin-top:10px; background:rgba(255,255,255,.14); border-radius:20px; padding:6px 16px; font-size:14px;}
+  .hero .rate b{color:var(--orange); font-size:16px;}
+  .hero .msg{margin-top:14px; font-size:14px; color:#dce4f0;}
+  .hero .note{margin-top:12px; font-size:11.5px; color:#90a0bb;}
+  .hero .compare{margin-top:8px; font-size:13px; color:#cdd8e8;}
+
+  .wf{padding:8px 18px 16px;}
+  .wf .row{display:flex; justify-content:space-between; align-items:center; padding:11px 4px; border-bottom:1px dashed var(--line); font-size:15px;}
+  .wf .row.minus .v{color:var(--red);}
+  .wf .row.plus .v{color:var(--green);}
+  .wf .row.total{border-top:2px solid var(--navy); border-bottom:none; margin-top:4px; font-weight:700; font-size:17px;}
+  .wf .row .lab{color:var(--ink);} .wf .row .lab small{color:var(--mut); font-weight:400; margin-left:6px; font-size:12px;}
+  .wf .row .v{font-weight:600; letter-spacing:.3px;}
+  .wf .row.total .v.neg{color:var(--red);} .wf .row.total .v.pos{color:var(--green);}
+
+  .stat3{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; padding:14px 16px;}
+  .acard{border:1px solid var(--line); border-radius:12px; padding:15px; background:#fcfdff;}
+  .acard .ah{display:flex; align-items:center; gap:8px; margin-bottom:10px;}
+  .acard .ah .badge{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;}
+  .acard .ah b{font-size:14.5px;}
+  .acard .line{display:flex; justify-content:space-between; font-size:13px; padding:3px 0; color:var(--mut);}
+  .acard .line span:last-child{color:var(--ink); font-weight:600;}
+  .acard .verdict{margin-top:9px; padding-top:9px; border-top:1px solid var(--line); font-size:13px; font-weight:700;}
+  .verdict.good{color:var(--green)} .verdict.bad{color:var(--red)} .verdict.mut{color:var(--mut)}
+
+  .chartbox{padding:10px 16px 20px;}
+  .chartbox svg{width:100%; height:auto; display:block;}
+  .chart-legend{display:flex; gap:18px; justify-content:center; font-size:12px; color:var(--mut); margin-top:6px;}
+  .chart-legend i{display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:5px; vertical-align:-1px;}
+
+  /* bonus list */
+  .bonus-row{display:grid; grid-template-columns:1fr 130px 110px 40px; gap:10px; align-items:center; padding:6px 0; border-bottom:1px solid #f0f3f8;}
+  .bonus-row input,.bonus-row select{padding:7px 9px; border:1px solid var(--line); border-radius:7px; background:#f7f9fc;}
+  .bonus-row input:focus,.bonus-row select:focus{outline:none; border-color:var(--orange); background:#fff;}
+  .bonus-row .bn-name{width:100%;} .bonus-row .bn-amt{width:100%; text-align:right;}
+  .bonus-head{display:grid; grid-template-columns:1fr 130px 110px 40px; gap:10px; font-size:12px; color:var(--mut); padding-bottom:6px; border-bottom:1px solid var(--line);}
+  .bonus-head span:nth-child(2),.bonus-head span:nth-child(3){text-align:right;}
+
+  /* compound */
+  .cmp-ctl{display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:6px 16px 0; font-size:13px; color:var(--mut);}
+  .cmp-ctl input{width:70px; padding:6px 8px; border:1px solid var(--line); border-radius:7px; text-align:center;}
+  .cmp-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; padding:14px 16px;}
+  .cmp{border:1px solid var(--line); border-radius:12px; padding:15px; text-align:center; background:linear-gradient(180deg,#fcfdff,#f5f8fc);}
+  .cmp .yr{font-size:13px; color:var(--mut);}
+  .cmp .fv{font-size:26px; font-weight:800; color:var(--navy); margin:6px 0 2px;}
+  .cmp .br{font-size:11.5px; color:var(--mut);}
+  .cmp .br b{color:var(--green);}
+
+  /* ---------- 項目標籤：性質 / 付款方式 ---------- */
+  .item-tags{display:flex; flex-wrap:wrap; gap:5px; margin-top:5px; padding-left:2px;}
+  .tag-sel{font-size:11.5px; border:1px solid var(--line); border-radius:20px; padding:3px 9px; background:#f7f9fc; color:var(--mut); cursor:pointer; max-width:130px;}
+  .tag-sel:focus{outline:none; border-color:var(--orange); background:#fff;}
+  .tag-sel.nat-fixed{color:#15233b; border-color:#c5cee0; background:#eef1f8; font-weight:600;}
+  .tag-sel.nat-sub{color:var(--orange-d); border-color:#f6cfa0; background:#fff4e8; font-weight:600;}
+  .tag-sel.nat-var{color:var(--green); border-color:#a8d8c0; background:#eef6f1; font-weight:600;}
+  .tag-sel.pay-card{color:var(--orange-d); border-color:#f6cfa0; background:#fff4e8; font-weight:600;}
+  .tag-sel.pay-transfer,.tag-sel.pay-cash,.tag-sel.pay-auto{color:var(--ink);}
+  .tag-sel.nat-none,.tag-sel.pay-none{color:#9aa6b8;}
+  .tag-static{font-size:11.5px; border-radius:20px; padding:3px 10px; background:#fdf3e3; color:#c98a1f; font-weight:600;}
+  .card-in{font-size:11.5px; border:1px solid var(--line); border-radius:20px; padding:3px 9px; width:84px; background:#fff; color:var(--ink);}
+  .card-in:focus{outline:none; border-color:var(--orange);}
+  .pay-badge{display:inline-block; font-size:11px; color:var(--orange-d); margin-left:6px; font-weight:600;}
+  .nat-mini{display:inline-block; font-size:10.5px; padding:1px 7px; border-radius:10px; margin-left:6px; vertical-align:1px; font-weight:600;}
+  .tbl-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch;}
+
+  /* ---------- 支出全貌 ---------- */
+  .mtab.tab-overview{background:#eef1f8; color:var(--navy); border-color:#c5cee0;}
+  .mtab.tab-overview.active{background:var(--navy); color:#fff; border-color:var(--navy);}
+  .ov-intro{font-size:12.5px; color:#5a6878; line-height:1.7;}
+  .ov-nudge{margin-top:8px; background:#fff4e8; border:1px solid #f6cfa0; color:#a9621a; border-radius:9px; padding:9px 12px; font-size:12.5px;}
+  .ov-hero{display:flex; flex-wrap:wrap; align-items:center; gap:6px 26px; padding:16px 18px;}
+  .ov-hero .htot{font-size:13px; color:var(--mut);}
+  .ov-hero .hbig{font-size:30px; font-weight:800; color:var(--navy); letter-spacing:.3px;}
+  .ov-hero .hsub{font-size:11.5px; color:var(--mut); margin-top:2px;}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-left:auto;}
+  .chip{display:flex; align-items:center; gap:6px; background:#fff; border:1px solid var(--line); border-radius:20px; padding:6px 12px; font-size:12.5px;}
+  .chip .cdot{width:10px; height:10px; border-radius:3px;}
+  .chip b{color:var(--navy);} .chip small{color:var(--mut);}
+  .ov-split{display:grid; grid-template-columns:200px 1fr; gap:10px 26px; align-items:center; padding:8px 18px 18px;}
+  .ov-split svg{width:180px; height:180px; display:block; margin:0 auto;}
+  .legend2{display:flex; flex-direction:column; gap:9px;}
+  .lg-row{display:grid; grid-template-columns:14px 1fr auto 46px; align-items:center; gap:10px; font-size:13.5px;}
+  .lg-dot{width:13px; height:13px; border-radius:4px;}
+  .lg-lab{color:var(--ink);} .lg-val{color:var(--navy); font-weight:600;} .lg-pct{color:var(--mut); font-size:12px; text-align:right;}
+  .grp-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:14px; padding:4px 16px 16px;}
+  .grp{border:1px solid var(--line); border-radius:12px; padding:13px 15px; background:#fcfdff;}
+  .grp-h{display:flex; align-items:center; gap:8px; margin-bottom:3px;}
+  .gdot{width:11px; height:11px; border-radius:3px;}
+  .grp-h b{font-size:14.5px; color:var(--navy);}
+  .grp-h .gcount{font-size:11.5px; color:var(--mut); background:#eef2f8; border-radius:10px; padding:1px 8px;}
+  .grp-h .gtot{margin-left:auto; font-size:15px; font-weight:700; color:var(--navy);}
+  .grp-h .gtot small{font-size:11px; color:var(--mut); font-weight:400;}
+  .grp-share{font-size:11.5px; color:var(--mut); margin-bottom:9px;}
+  .gitem{display:flex; justify-content:space-between; align-items:baseline; font-size:13px; margin-top:7px;}
+  .gitem .gname{color:var(--ink);}
+  .gitem .gval{color:var(--navy); font-weight:600; white-space:nowrap; margin-left:10px;}
+  .gbar{height:6px; background:#eef1f6; border-radius:5px; overflow:hidden; margin-top:3px;}
+  .gbar > i{display:block; height:100%; border-radius:5px;}
+  .ov-empty{padding:16px; text-align:center; color:var(--mut); font-size:13px; line-height:1.7; background:#fcfdff; border:1px dashed var(--line); border-radius:11px; margin:4px 16px 16px;}
+  .sub-banner{margin:6px 16px 14px; padding:12px 15px; background:linear-gradient(135deg,#fff7ed,#fdeede); border:1px solid #f6cfa0; border-radius:11px; font-size:13.5px; color:#9a5a14; line-height:1.7;}
+  .sub-banner b{color:var(--orange-d); font-size:16px;}
+  .cc-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:14px; padding:4px 16px 16px;}
+  .cc{border:1px solid var(--line); border-radius:12px; padding:14px 15px; background:#fcfdff;}
+  .cc-h{display:flex; align-items:center; justify-content:space-between; margin-bottom:9px; padding-bottom:9px; border-bottom:1px solid var(--line);}
+  .cc-h .ccn{font-weight:700; color:var(--navy); font-size:14.5px;}
+  .cc-h .ccm{font-size:13px; color:var(--orange-d); font-weight:700;}
+  .cc-h .ccm small{color:var(--mut); font-weight:400; font-size:11px;}
+  .cc-item{display:flex; justify-content:space-between; font-size:13px; margin-top:6px; color:var(--ink);}
+  .cc-item .v{color:var(--navy); font-weight:600; white-space:nowrap; margin-left:10px;}
+  .cc-sec{font-size:11.5px; color:var(--mut); margin:10px 0 2px; font-weight:600;}
+
+  @media(max-width:780px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .sumtable .cards{grid-template-columns:1fr}
+    .stat3,.cmp-grid{grid-template-columns:1fr}
+    .hero .big{font-size:38px;}
+    .grp-grid,.cc-grid{grid-template-columns:1fr}
+    .ov-split{grid-template-columns:1fr}
+    .chips{margin-left:0; width:100%;}
+    .num-in,.nm-in,.kpi-in,.bonus-row input{font-size:16px;}
+    .tbl-wrap table{min-width:480px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>收支分類預算編列表 <span class="dot">·</span> ABC 三帳戶</h1>
+      <p>每月支出 · 每年支出蓄水池 · 理財帳戶 ｜ 資料自動存在本機瀏覽器</p>
+    </div>
+    <div class="top-actions">
+      <button class="btn-ghost" id="btnExport">⬇ 匯出備份檔</button>
+      <button class="btn-ghost" id="btnImport">⬆ 匯入備份</button>
+      <input type="file" id="fileImport" accept="application/json" hidden>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <details class="help">
+    <summary>這張表怎麼用?（第一次使用先看這裡）</summary>
+    <div class="help-body">
+      這是用「<b>ABC 三帳戶理財法</b>」做的預算表，把錢分成三個帳戶管理：<br>
+      <span class="tag">Ａ 每月支出</span> 每個月固定要花的（伙食、房租、交通…）。填<b>預算</b>，每月再填<b>實際</b>，超支會標紅。實際金額若跟預算差不多，可按 <b>📋 一鍵帶入預算金額</b> 快速填好再微調。<br>
+      <span class="tag">Ｂ 每年支出</span> 不定期或一年才幾次的大筆開銷（保險、稅金、旅遊、醫療…）。填一整年的<b>年預算</b>，系統自動幫你算「每月該提撥多少」存起來；真的花掉時，到當月填進去。<br>
+      <span class="tag">Ｃ 理財帳戶</span> 存下來去理財的錢（每月結餘、獎金存入…）。<br><br>
+      ✦ <b>每個項目可貼兩個標籤</b>：<b>性質</b>（固定／訂閱／變動）和<b>付款方式</b>（選「💳信用卡」可再填卡別），貼好標籤後「支出全貌」就會自動幫你分析。<br>
+      ✦ <b>分頁「🗂 支出全貌」</b>：一頁看懂錢花到哪——固定／訂閱／變動／不定期各佔多少、最大的支出是哪些、每月訂閱總額，還有<b>哪些東西每月固定刷哪張卡</b>。<br>
+      ✦ <b>下方「年度額度彙整表」</b>是重點：一眼看出每個年度開銷<b>還剩多少額度</b>可以花。<br>
+      ✦ 月份分頁最後一個 <b>📊 年度結算</b>：自動算出你一整年<b>能存下多少錢</b>、累積儲蓄曲線與複利試算。獎金也在這頁設定（可多筆、各選入帳月份）。<br>
+      ✦ 三個帳戶都能用 <b>＋新增項目</b> 和 <b>🗑</b> 自由增減。<br>
+      ✦ 資料<b>自動存</b>在這台電腦的瀏覽器。換電腦前，記得按右上角 <b>⬇匯出備份檔</b>，到新電腦再 <b>⬆匯入</b>。
+    </div>
+  </details>
+
+  <div class="controls">
+    <div class="ctl">
+      <span>年度</span>
+      <select class="yr" id="yearSel"></select>
+      <button class="btn" id="btnAddYear">＋ 新增年度</button>
+    </div>
+    <div class="ctl">
+      <span>起始月份</span>
+      <input type="number" id="startMonth" min="1" max="12">
+      <span>月起算</span>
+    </div>
+    <button class="btn-danger" id="btnClearYear" style="margin-left:auto">清空本年度全部資料</button>
+  </div>
+
+  <div class="months" id="monthTabs"></div>
+
+  <div id="monthlyView">
+  <div class="kpis" id="kpis"></div>
+
+  <!-- A -->
+  <section class="panel">
+    <div class="panel-h">
+      <span class="badge A">Ａ</span>
+      <h2>每月支出 <span class="hint">每個月固定開銷</span></h2>
+      <button class="btn" id="btnCopyBudgetA" style="padding:6px 11px; font-size:12.5px; white-space:nowrap" title="把本月的「實際」一次填成跟「預算」一樣，不必一項項打；帶入後仍可個別修改">📋 一鍵帶入預算</button>
+      <div class="sum">每月預算合計 <b id="sumAbudget">0</b>　·　本月實際 <b id="sumA">0</b></div>
+    </div>
+    <div class="panel-body">
+      <div class="tbl-wrap"><table>
+        <thead><tr><th class="l">項目</th><th class="col-w">每月預算</th><th class="col-w">本月實際</th><th class="col-w">差額</th><th style="width:40px"></th></tr></thead>
+        <tbody id="tbodyA"></tbody>
+      </table></div>
+      <button class="btn-add" data-acc="A" style="margin-top:10px">＋ 新增每月支出項目</button>
+    </div>
+  </section>
+
+  <!-- B -->
+  <section class="panel">
+    <div class="panel-h">
+      <span class="badge B">Ｂ</span>
+      <h2>每年支出 <span class="hint">不定期/年度大筆開銷 · 每月自動提撥</span></h2>
+      <div class="sum">年預算合計 <b id="sumBannual">0</b>　·　本月提撥 <b id="sumBalloc">0</b></div>
+    </div>
+    <div class="panel-body">
+      <div class="tbl-wrap"><table>
+        <thead><tr><th class="l">項目</th><th class="col-w">年預算</th><th class="col-w">每月提撥</th><th class="col-w">本月實際支出</th><th style="width:40px"></th></tr></thead>
+        <tbody id="tbodyB"></tbody>
+      </table></div>
+      <button class="btn-add" data-acc="B" style="margin-top:10px">＋ 新增每年支出項目</button>
+    </div>
+  </section>
+
+  <!-- B summary -->
+  <section class="panel sumtable">
+    <div class="panel-h">
+      <span class="badge B">★</span>
+      <h2>年度額度彙整表 <span class="hint">本年度還剩多少額度可以花</span></h2>
+      <div class="sum">全年剩餘額度 <b id="sumRemain">0</b></div>
+    </div>
+    <div class="cards" id="cardsB"></div>
+  </section>
+
+  <!-- C -->
+  <section class="panel">
+    <div class="panel-h">
+      <span class="badge C">Ｃ</span>
+      <h2>理財帳戶 <span class="hint">存下來去理財的錢、獎金存入</span></h2>
+      <div class="sum">本月合計 <b id="sumC">0</b></div>
+    </div>
+    <div class="panel-body">
+      <div class="tbl-wrap"><table>
+        <thead><tr><th class="l">項目</th><th class="col-w">本月金額</th><th style="width:40px"></th></tr></thead>
+        <tbody id="tbodyC"></tbody>
+      </table></div>
+      <button class="btn-add" data-acc="C" style="margin-top:10px">＋ 新增理財項目</button>
+    </div>
+  </section>
+  </div><!-- /#monthlyView -->
+
+  <div id="annualView" style="display:none"></div>
+  <div id="overviewView" style="display:none"></div>
+
+  <footer>安教練 金錢管理室 · ABC 三帳戶預算表　|　所有資料僅存在你的瀏覽器，不會上傳任何地方</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const LS_KEY = "abc_budget_v1";
+const NF = new Intl.NumberFormat("zh-TW");
+const money = n => NF.format(Math.round(n||0));
+const uid = () => "id" + (uid._c = (uid._c||0)+1) + "_" + (state ? state._seq++ : 0);
+
+/* ---------- 支出性質 / 付款方式 選項 ---------- */
+const NATURES = [
+  {k:"fixed", label:"固定", color:"#15233b"},
+  {k:"sub",   label:"訂閱", color:"#f08a24"},
+  {k:"var",   label:"變動", color:"#2e9e6b"},
+];
+const PAYS = [
+  {k:"",        label:"付款方式"},
+  {k:"card",    label:"💳 信用卡"},
+  {k:"transfer",label:"🏦 轉帳"},
+  {k:"cash",    label:"💵 現金"},
+  {k:"auto",    label:"🔁 自動扣款"},
+];
+
+/* ---------- 預設範例資料（取自你的 Excel 示範值） ---------- */
+function defaultYear(){
+  const a12 = ()=>Array(12).fill(0);
+  return {
+    startMonth: 3,
+    income: Array(12).fill(50000),
+    accountA: [
+      {id:uid(), name:"伙食費", budget:6000, actual:a12(), nature:"var", pay:"cash", card:""},
+      {id:uid(), name:"交通費(油費機油齒輪油)", budget:1000, actual:a12(), nature:"var", pay:"", card:""},
+      {id:uid(), name:"水電瓦斯費", budget:600, actual:a12(), nature:"var", pay:"auto", card:""},
+      {id:uid(), name:"房租費", budget:11000, actual:a12(), nature:"fixed", pay:"transfer", card:""},
+      {id:uid(), name:"營養品", budget:500, actual:a12(), nature:"sub", pay:"card", card:"信用卡A"},
+      {id:uid(), name:"手機月租費", budget:500, actual:a12(), nature:"fixed", pay:"card", card:"信用卡A"},
+      {id:uid(), name:"交際費", budget:1000, actual:a12(), nature:"var", pay:"", card:""},
+      {id:uid(), name:"寵物支出", budget:1000, actual:a12(), nature:"var", pay:"", card:""},
+      {id:uid(), name:"娛樂費", budget:2000, actual:a12(), nature:"var", pay:"card", card:"信用卡B"},
+    ],
+    accountB: [
+      {id:uid(), name:"儲蓄保險", annual:60000, spent:a12(), pay:"card", card:"信用卡A"},
+      {id:uid(), name:"保險(產險+個人保障)", annual:18000, spent:a12(), pay:"auto", card:""},
+      {id:uid(), name:"父母孝養費", annual:8000, spent:a12(), pay:"transfer", card:""},
+      {id:uid(), name:"機車燃料稅", annual:450, spent:a12(), pay:"", card:""},
+      {id:uid(), name:"所得稅", annual:1500, spent:a12(), pay:"", card:""},
+      {id:uid(), name:"旅遊費(國內外,演唱會)", annual:15000, spent:a12(), pay:"card", card:"信用卡B"},
+      {id:uid(), name:"日常雜費", annual:10000, spent:a12(), pay:"", card:""},
+      {id:uid(), name:"治裝費", annual:5000, spent:a12(), pay:"", card:""},
+      {id:uid(), name:"美髮費", annual:7000, spent:a12(), pay:"", card:""},
+      {id:uid(), name:"美容費", annual:5000, spent:a12(), pay:"", card:""},
+      {id:uid(), name:"雜費", annual:10000, spent:a12(), pay:"", card:""},
+      {id:uid(), name:"醫療費", annual:2000, spent:a12(), pay:"", card:""},
+      {id:uid(), name:"網路費", annual:3000, spent:a12(), pay:"card", card:"信用卡A"},
+      {id:uid(), name:"車輛維修保養費", annual:9000, spent:a12(), pay:"", card:""},
+    ],
+    accountC: [
+      {id:uid(), name:"每月結餘", amount:a12(), locked:true, auto:"surplus"},
+      {id:uid(), name:"獎金存入", amount:a12(), locked:true, auto:"bonus"},
+    ],
+    bonuses: [
+      {id:uid(), name:"年終獎金", amount:0, month:1},
+    ],
+  };
+}
+
+/* ---------- state ---------- */
+let state;
+function freshState(){
+  state = {schemaVersion:1, _seq:0, currentYear:"2026", ui:{monthIndex:0}, years:{}};
+  state.years["2026"] = defaultYear();
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw){ state = JSON.parse(raw); state._seq = state._seq||0; if(!state.ui) state.ui={monthIndex:0}; Object.values(state.years).forEach(y=>{ ensureLockedC(y); ensureItemFields(y); }); return; }
+  }catch(e){ console.warn(e); }
+  freshState(); save();
+}
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){ toast("儲存失敗:"+e.message); } }
+function curYear(){ return state.years[state.currentYear]; }
+
+/* ---------- derived totals ---------- */
+const sumAbudget = y => y.accountA.reduce((s,it)=>s+(+it.budget||0),0);
+const sumBannual = y => y.accountB.reduce((s,it)=>s+(+it.annual||0),0);
+const sumBalloc  = y => y.accountB.reduce((s,it)=>s+(+it.annual||0)/12,0);
+// 每月結餘（自動）= 每月收入 − 每月支出預算 − 年支出每月提撥
+const surplus = (y,i) => (+y.income[i]||0) - sumAbudget(y) - sumBalloc(y);
+
+// 某月（分頁索引 i）入帳的獎金合計 = 該月份所有獎金加總
+function bonusAtIndex(y,i){
+  const cm = ((y.startMonth - 1 + i) % 12) + 1;       // 對應的實際月份 1~12
+  return (y.bonuses||[]).reduce((s,b)=>s + (Number(b.month)===cm ? (+b.amount||0) : 0), 0);
+}
+
+// 確保 C 帳戶前兩列永遠是鎖定的「每月結餘」「獎金存入」，且 bonuses 陣列存在
+function ensureLockedC(y){
+  if(!y.accountC) y.accountC = [];
+  if(!y.bonuses) y.bonuses = [];
+  // 每月結餘（surplus）
+  let s = y.accountC.find(it=>it.auto==="surplus") || y.accountC.find(it=>it.locked && !it.auto);
+  if(!s){ s = {id:uid(), name:"每月結餘", amount:Array(12).fill(0), locked:true, auto:"surplus"}; }
+  s.name="每月結餘"; s.locked=true; s.auto="surplus";
+  // 獎金存入（bonus）
+  let b = y.accountC.find(it=>it.auto==="bonus");
+  if(!b){ b = {id:uid(), name:"獎金存入", amount:Array(12).fill(0), locked:true, auto:"bonus"}; }
+  b.name="獎金存入"; b.locked=true; b.auto="bonus";
+  // 重新排序：結餘第一、獎金第二、其餘照舊
+  const rest = y.accountC.filter(it=>it!==s && it!==b);
+  y.accountC = [s, b, ...rest];
+}
+
+// 補上新欄位（性質 / 付款方式 / 卡別），讓舊備份與舊資料相容
+function ensureItemFields(y){
+  (y.accountA||[]).forEach(it=>{ if(it.nature===undefined) it.nature=""; if(it.pay===undefined) it.pay=""; if(it.card===undefined) it.card=""; });
+  (y.accountB||[]).forEach(it=>{ if(it.pay===undefined) it.pay=""; if(it.card===undefined) it.card=""; });
+}
+
+/* ---------- month helpers ---------- */
+function monthLabel(i){
+  const y = curYear();
+  const m = ((y.startMonth - 1 + i) % 12) + 1;
+  return m + "月";
+}
+
+/* ---------- toast ---------- */
+let toastT;
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove("show"), 2200);
+}
+
+/* ===================== RENDER ===================== */
+function render(){
+  renderYearSel();
+  document.getElementById("startMonth").value = curYear().startMonth;
+  renderMonthTabs();
+  const mi = state.ui.monthIndex;
+  const mode = mi===12 ? "annual" : mi===13 ? "overview" : "monthly";
+  document.getElementById("monthlyView").style.display  = mode==="monthly"  ? "" : "none";
+  document.getElementById("annualView").style.display   = mode==="annual"   ? "" : "none";
+  document.getElementById("overviewView").style.display = mode==="overview" ? "" : "none";
+  if(mode==="annual"){ renderAnnual(); return; }
+  if(mode==="overview"){ renderOverview(); return; }
+  renderKpis();
+  renderA();
+  renderB();
+  renderCardsB();
+  renderC();
+}
+
+function renderYearSel(){
+  const sel = document.getElementById("yearSel");
+  const years = Object.keys(state.years).sort();
+  sel.innerHTML = years.map(y=>`<option value="${y}" ${y===state.currentYear?"selected":""}>${y} 年度</option>`).join("");
+}
+
+function renderMonthTabs(){
+  const box = document.getElementById("monthTabs");
+  let h = "";
+  for(let i=0;i<12;i++){
+    h += `<button class="mtab ${i===state.ui.monthIndex?"active":""}" data-mi="${i}">${monthLabel(i)}</button>`;
+  }
+  h += `<button class="mtab tab-overview ${state.ui.monthIndex===13?"active":""}" data-mi="13">🗂 支出全貌</button>`;
+  h += `<button class="mtab tab-annual ${state.ui.monthIndex===12?"active":""}" data-mi="12">📊 年度結算</button>`;
+  box.innerHTML = h;
+}
+
+function renderKpis(){
+  const y = curYear(), i = state.ui.monthIndex;
+  const income = y.income[i]||0;
+  const aActual = y.accountA.reduce((s,it)=>s+(it.actual[i]||0),0);
+  const bAlloc  = y.accountB.reduce((s,it)=>s+(it.annual||0)/12,0);
+  const cTotal  = y.accountC.reduce((s,it)=>s+(it.amount[i]||0),0);
+  const flow = income - aActual - bAlloc;        // 淨流量 = 收入 - A實際 - B每月提撥
+  const rate = income>0 ? (flow/income*100) : 0;
+  const box = document.getElementById("kpis");
+  box.innerHTML = `
+    <div class="kpi">
+      <div class="lab">本月收入（實領）· 可直接修改</div>
+      <input id="incomeInput" class="kpi-in" type="number" value="${income}">
+      <div class="sub">${monthLabel(i)}</div>
+    </div>
+    <div class="kpi ${flow<0?"warn":"good"}">
+      <div class="lab">本月淨流量</div>
+      <div class="val">$${money(flow)}</div>
+      <div class="flow-note" style="color:${flow<0?"var(--red)":"var(--green)"}">
+        ${flow<0?"⚠ 負流量，需動用獎金支應":"✓ 收入足以覆蓋提撥"}
+      </div>
+    </div>
+    <div class="kpi">
+      <div class="lab">儲蓄率</div>
+      <div class="val">${rate.toFixed(1)}%</div>
+      <div class="sub">淨流量 ÷ 收入</div>
+    </div>
+    <div class="kpi">
+      <div class="lab">本月應提撥（Ａ實際＋Ｂ提撥）</div>
+      <div class="val">$${money(aActual+bAlloc)}</div>
+      <div class="sub">Ａ ${money(aActual)} ＋ Ｂ ${money(bAlloc)}</div>
+    </div>`;
+}
+
+function renderA(){
+  const y = curYear(), i = state.ui.monthIndex;
+  const tb = document.getElementById("tbodyA");
+  if(!y.accountA.length){ tb.innerHTML = `<tr><td colspan="5" class="empty">尚無項目，點下方按鈕新增</td></tr>`; }
+  else tb.innerHTML = y.accountA.map(it=>{
+    const act = it.actual[i]||0, diff = (it.budget||0) - act;
+    return `<tr data-id="${it.id}">
+      <td class="l"><input class="nm-in" data-f="name" value="${esc(it.name)}">${itemTags(it,"A")}</td>
+      <td><input class="num-in" data-f="budget" type="number" value="${it.budget||0}"></td>
+      <td><input class="num-in" data-f="actual" type="number" value="${act}"></td>
+      <td class="diff ${diff<0?"neg":"pos"}">${money(diff)}</td>
+      <td><button class="icon-del" data-del="A" data-id="${it.id}" title="刪除">🗑</button></td>
+    </tr>`;
+  }).join("");
+  document.getElementById("sumA").textContent = money(y.accountA.reduce((s,it)=>s+(it.actual[i]||0),0));
+  document.getElementById("sumAbudget").textContent = money(sumAbudget(y));
+}
+
+function renderB(){
+  const y = curYear(), i = state.ui.monthIndex;
+  const tb = document.getElementById("tbodyB");
+  if(!y.accountB.length){ tb.innerHTML = `<tr><td colspan="5" class="empty">尚無項目，點下方按鈕新增</td></tr>`; }
+  else tb.innerHTML = y.accountB.map(it=>{
+    const alloc = (it.annual||0)/12;
+    return `<tr data-id="${it.id}">
+      <td class="l"><input class="nm-in" data-f="name" value="${esc(it.name)}">${itemTags(it,"B")}</td>
+      <td><input class="num-in" data-f="annual" type="number" value="${it.annual||0}"></td>
+      <td><input class="num-in ro" value="${money(alloc)}" readonly tabindex="-1"></td>
+      <td><input class="num-in" data-f="spent" type="number" value="${it.spent[i]||0}"></td>
+      <td><button class="icon-del" data-del="B" data-id="${it.id}" title="刪除">🗑</button></td>
+    </tr>`;
+  }).join("");
+  document.getElementById("sumBalloc").textContent = money(sumBalloc(y));
+  document.getElementById("sumBannual").textContent = money(sumBannual(y));
+}
+
+function renderCardsB(){
+  const y = curYear();
+  const box = document.getElementById("cardsB");
+  if(!y.accountB.length){ box.innerHTML = `<div class="empty">新增每年支出項目後，這裡會顯示每個項目的剩餘額度</div>`; document.getElementById("sumRemain").textContent="0"; return; }
+  let totalRemain = 0;
+  box.innerHTML = y.accountB.map(it=>{
+    const annual = it.annual||0;
+    const used = (it.spent||[]).reduce((s,v)=>s+(v||0),0);
+    const remain = annual - used;
+    totalRemain += remain;
+    const pct = annual>0 ? Math.min(used/annual*100,100) : 0;
+    let cls = "ok", tag = "";
+    if(remain < 0){ cls="over"; tag=`<span class="badge-over">⚠ 超支 $${money(-remain)}</span>`; }
+    else if(annual>0 && used>=annual){ cls="ok"; tag=`<span class="badge-done">✓ 已用完額度</span>`; }
+    else if(pct>=80){ cls="low"; }
+    return `<div class="scard">
+      <div class="row1">
+        <span class="nm">${esc(it.name)}</span>
+        <span class="rem ${cls}">剩 <b>$${money(remain)}</b></span>
+      </div>
+      <div class="bar"><i class="${cls}" style="width:${pct}%"></i></div>
+      <div class="row3">
+        <span>年預算 $${money(annual)}　已用 $${money(used)}（${annual>0?Math.round(used/annual*100):0}%）</span>
+        <span>${tag}</span>
+      </div>
+    </div>`;
+  }).join("");
+  document.getElementById("sumRemain").textContent = money(totalRemain);
+}
+
+function renderC(){
+  const y = curYear(), i = state.ui.monthIndex;
+  ensureLockedC(y);
+  const tb = document.getElementById("tbodyC");
+  let total = 0;
+  tb.innerHTML = y.accountC.map(it=>{
+    if(it.locked){
+      const isBonus = it.auto==="bonus";
+      const val = isBonus ? bonusAtIndex(y,i) : surplus(y,i); total += val;
+      const label = isBonus ? "獎金存入（自動）" : "每月結餘（自動）";
+      const tip = isBonus ? "自動帶入：本月入帳的獎金合計。請到「年度結算」分頁設定獎金清單"
+                          : "自動計算：收入−每月支出預算−年支出提撥，名稱與位置鎖定，不可刪除";
+      return `<tr data-id="${it.id}">
+        <td class="l"><input class="nm-in locked-nm" value="${label}" readonly tabindex="-1"></td>
+        <td><input class="num-in ro" value="${money(val)}" readonly tabindex="-1"></td>
+        <td><span class="lock-ic" title="${tip}">🔒</span></td>
+      </tr>`;
+    }
+    const v = it.amount[i]||0; total += v;
+    return `<tr data-id="${it.id}">
+      <td class="l"><input class="nm-in" data-f="name" value="${esc(it.name)}"></td>
+      <td><input class="num-in" data-f="amount" type="number" value="${v}"></td>
+      <td><button class="icon-del" data-del="C" data-id="${it.id}" title="刪除">🗑</button></td>
+    </tr>`;
+  }).join("");
+  document.getElementById("sumC").textContent = money(total);
+}
+
+/* ===================== 支出全貌 ===================== */
+function natOptions(sel){
+  let o = `<option value="" ${!sel?"selected":""}>性質？</option>`;
+  NATURES.forEach(n=> o += `<option value="${n.k}" ${sel===n.k?"selected":""}>${n.label}</option>`);
+  return o;
+}
+function payOptions(sel){
+  sel = sel||"";
+  return PAYS.map(p=>`<option value="${p.k}" ${sel===p.k?"selected":""}>${p.label}</option>`).join("");
+}
+// 項目名稱下方的小標籤列（A：性質＋付款；B：固定顯示「不定期」＋付款）
+function itemTags(it, acc){
+  const pay = it.pay||"";
+  const cardIn = `<input class="card-in" data-f="card" value="${esc(it.card||"")}" placeholder="卡別" style="display:${pay==="card"?"":"none"}">`;
+  if(acc==="B"){
+    return `<div class="item-tags">
+      <span class="tag-static">不定期</span>
+      <select class="tag-sel pay-${pay||"none"}" data-f="pay">${payOptions(pay)}</select>
+      ${cardIn}
+    </div>`;
+  }
+  const nat = it.nature||"";
+  return `<div class="item-tags">
+    <select class="tag-sel nat-${nat||"none"}" data-f="nature">${natOptions(nat)}</select>
+    <select class="tag-sel pay-${pay||"none"}" data-f="pay">${payOptions(pay)}</select>
+    ${cardIn}
+  </div>`;
+}
+function payBadge(it){
+  if((it.pay||"")!=="card") return "";
+  return `<span class="pay-badge">💳${it.card?esc(it.card):""}</span>`;
+}
+// 甜甜圈分段
+function arcPath(cx,cy,r,rin,a0,a1,color){
+  const large = (a1-a0) > Math.PI ? 1 : 0;
+  const x0=cx+r*Math.cos(a0),   y0=cy+r*Math.sin(a0);
+  const x1=cx+r*Math.cos(a1),   y1=cy+r*Math.sin(a1);
+  const xi1=cx+rin*Math.cos(a1), yi1=cy+rin*Math.sin(a1);
+  const xi0=cx+rin*Math.cos(a0), yi0=cy+rin*Math.sin(a0);
+  return `<path d="M${x0.toFixed(1)},${y0.toFixed(1)} A${r},${r} 0 ${large} 1 ${x1.toFixed(1)},${y1.toFixed(1)} L${xi1.toFixed(1)},${yi1.toFixed(1)} A${rin},${rin} 0 ${large} 0 ${xi0.toFixed(1)},${yi0.toFixed(1)} Z" fill="${color}"></path>`;
+}
+function donut(slices, total){
+  const cx=90,cy=90,r=78,rin=50;
+  const active = slices.filter(s=>s.value>0);
+  let inner = "";
+  if(active.length===1){
+    inner = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${active[0].color}"></circle><circle cx="${cx}" cy="${cy}" r="${rin}" fill="#fff"></circle>`;
+  } else {
+    let a0 = -Math.PI/2;
+    active.forEach(s=>{ const a1 = a0 + (s.value/total)*2*Math.PI; inner += arcPath(cx,cy,r,rin,a0,a1,s.color); a0 = a1; });
+  }
+  return `<svg viewBox="0 0 180 180">${inner}
+    <text x="90" y="84" text-anchor="middle" font-size="11" fill="#7a879a">每月總額</text>
+    <text x="90" y="106" text-anchor="middle" font-size="17" font-weight="700" fill="#15233b">$${money(total)}</text>
+  </svg>`;
+}
+function ovGroupCard(title,color,items,total,grand){
+  if(!items.length) return "";
+  const rows = items.slice().sort((a,b)=>b.monthly-a.monthly).map(it=>{
+    const pct = total>0 ? Math.max(it.monthly/total*100, it.monthly>0?3:0) : 0;
+    return `<div class="gitem"><span class="gname">${esc(it.name)}${payBadge(it)}</span><span class="gval">$${money(it.monthly)}</span></div>
+      <div class="gbar"><i style="width:${pct}%;background:${color}"></i></div>`;
+  }).join("");
+  const share = grand>0 ? Math.round(total/grand*100) : 0;
+  return `<div class="grp">
+    <div class="grp-h"><span class="gdot" style="background:${color}"></span><b>${title}</b><span class="gcount">${items.length} 項</span><span class="gtot">$${money(total)}<small> /月</small></span></div>
+    <div class="grp-share">佔每月支出 ${share}%</div>
+    ${rows}
+  </div>`;
+}
+function renderOverview(){
+  const y = curYear();
+  const groups = {fixed:[], sub:[], var:[], none:[]};
+  y.accountA.forEach(it=>{
+    const m = +it.budget||0;
+    const k = (it.nature==="fixed"||it.nature==="sub"||it.nature==="var") ? it.nature : "none";
+    groups[k].push({name:it.name, monthly:m, pay:it.pay||"", card:it.card||""});
+  });
+  const irregular = y.accountB.map(it=>({name:it.name, monthly:(+it.annual||0)/12, annual:+it.annual||0, pay:it.pay||"", card:it.card||""}));
+  const sum = arr => arr.reduce((s,x)=>s+x.monthly,0);
+  const gFixed=sum(groups.fixed), gSub=sum(groups.sub), gVar=sum(groups.var), gNone=sum(groups.none), gIrr=sum(irregular);
+  const total = gFixed+gSub+gVar+gNone+gIrr;
+
+  const slices = [
+    {label:"固定", value:gFixed, color:"#15233b"},
+    {label:"訂閱", value:gSub,   color:"#f08a24"},
+    {label:"變動", value:gVar,   color:"#2e9e6b"},
+    {label:"不定期",value:gIrr,  color:"#e8a33d"},
+  ];
+  if(gNone>0) slices.push({label:"未分類", value:gNone, color:"#c2ccdb"});
+
+  const chips = slices.map(s=>`<div class="chip"><span class="cdot" style="background:${s.color}"></span>${s.label} <b>$${money(s.value)}</b> <small>${total>0?Math.round(s.value/total*100):0}%</small></div>`).join("");
+  const legend = slices.map(s=>`<div class="lg-row"><span class="lg-dot" style="background:${s.color}"></span><span class="lg-lab">${s.label}</span><span class="lg-val">$${money(s.value)}</span><span class="lg-pct">${total>0?Math.round(s.value/total*100):0}%</span></div>`).join("");
+
+  const G = [
+    ovGroupCard("固定支出", "#15233b", groups.fixed, gFixed, total),
+    ovGroupCard("訂閱服務", "#f08a24", groups.sub, gSub, total),
+    ovGroupCard("變動支出", "#2e9e6b", groups.var, gVar, total),
+    ovGroupCard("不定期 / 年度", "#e8a33d", irregular, gIrr, total),
+    ovGroupCard("未分類（請設定性質）", "#c2ccdb", groups.none, gNone, total),
+  ].join("");
+
+  // 訂閱專區
+  const subs = groups.sub.slice().sort((a,b)=>b.monthly-a.monthly);
+  let subHtml;
+  if(subs.length){
+    const rows = subs.map(s=>`<div class="cc-item"><span>${esc(s.name)}${payBadge(s)}</span><span class="v">$${money(s.monthly)} /月</span></div>`).join("");
+    subHtml = `<div class="sub-banner">你每月固定為 <b>${subs.length}</b> 項訂閱付 <b>$${money(gSub)}</b>，一年就是 <b>$${money(gSub*12)}</b>。</div>
+      <div class="panel-body" style="padding-top:0">${rows}</div>`;
+  } else {
+    subHtml = `<div class="ov-empty">目前沒有標記為「訂閱」的項目。<br>把 Netflix、Spotify、雲端空間、軟體月費… 等項目的「性質」改成 <b>訂閱</b>，這裡就會自動幫你統計每月訂閱花費。</div>`;
+  }
+
+  // 信用卡專區（分卡別）
+  const cardMap = {};
+  const ensureCard = nm => { const key = (nm&&nm.trim()) ? nm.trim() : "未命名卡"; if(!cardMap[key]) cardMap[key]={monthly:[],annual:[]}; return cardMap[key]; };
+  y.accountA.forEach(it=>{ if((it.pay||"")==="card") ensureCard(it.card).monthly.push({name:it.name, v:+it.budget||0, nature:it.nature}); });
+  y.accountB.forEach(it=>{ if((it.pay||"")==="card") ensureCard(it.card).annual.push({name:it.name, v:+it.annual||0}); });
+  const cardNames = Object.keys(cardMap);
+  let ccHtml;
+  if(cardNames.length){
+    let mTotal=0, aTotal=0;
+    const ccs = cardNames.map(nm=>{
+      const c = cardMap[nm];
+      const mSum = c.monthly.reduce((s,x)=>s+x.v,0); mTotal+=mSum;
+      const aSum = c.annual.reduce((s,x)=>s+x.v,0);  aTotal+=aSum;
+      const mRows = c.monthly.slice().sort((a,b)=>b.v-a.v).map(x=>{
+        const nat = NATURES.find(n=>n.k===x.nature);
+        const tag = nat?`<span class="nat-mini" style="color:${nat.color};background:${nat.color}1a">${nat.label}</span>`:"";
+        return `<div class="cc-item"><span>${esc(x.name)}${tag}</span><span class="v">$${money(x.v)} /月</span></div>`;
+      }).join("");
+      const aRows = c.annual.length ? `<div class="cc-sec">年度／不定期刷卡</div>` + c.annual.slice().sort((a,b)=>b.v-a.v).map(x=>`<div class="cc-item"><span>${esc(x.name)}</span><span class="v">$${money(x.v)} /年</span></div>`).join("") : "";
+      return `<div class="cc">
+        <div class="cc-h"><span class="ccn">💳 ${esc(nm)}</span><span class="ccm">$${money(mSum)}<small> /月固定</small></span></div>
+        ${mRows || `<div class="cc-item" style="color:var(--mut)">本卡無每月固定項目</div>`}
+        ${aRows}
+      </div>`;
+    }).join("");
+    ccHtml = `<div class="sub-banner">每月固定刷卡合計 <b>$${money(mTotal)}</b>${aTotal?`，另有年度／不定期刷卡 <b>$${money(aTotal)}</b>（平均每月約 $${money(aTotal/12)}）`:""}。</div>
+      <div class="cc-grid">${ccs}</div>`;
+  } else {
+    ccHtml = `<div class="ov-empty">還沒有標記為「💳 信用卡」付款的項目。<br>在每個支出項目的「付款方式」選 <b>💳 信用卡</b> 並填卡別，這裡就會列出<b>哪些東西每月固定刷哪張卡</b>、合計多少。</div>`;
+  }
+
+  const nudge = gNone>0 ? `<div class="ov-nudge">⚠ 還有 <b>${groups.none.length}</b> 個每月支出項目沒設定「性質」。回各月份分頁，幫項目選好固定／訂閱／變動，這頁的分析會更準。</div>` : "";
+
+  document.getElementById("overviewView").innerHTML = `
+    <section class="panel">
+      <div class="panel-h"><span class="badge B">🗂</span><h2>支出全貌 <span class="hint">你的錢每月都花在哪、哪些是固定／訂閱／不定期</span></h2></div>
+      <div class="panel-body">
+        <div class="ov-intro">這頁依你幫每個項目貼的「性質」與「付款方式」自動彙整，金額一律換算成<b>每月</b>（每年支出以 ÷12 計）。改各項目的標籤後，這裡會跟著更新。</div>
+        ${nudge}
+      </div>
+      <div class="ov-hero">
+        <div><div class="htot">每月支出總額</div><div class="hbig">$${money(total)}</div><div class="hsub">每月預算 ＋ 每年支出每月提撥</div></div>
+        <div class="chips">${chips}</div>
+      </div>
+      ${total>0 ? `<div class="ov-split"><div>${donut(slices,total)}</div><div class="legend2">${legend}</div></div>` : `<div class="ov-empty">還沒有資料可以分析。先到各月份分頁填預算，並幫項目選好「性質」。</div>`}
+    </section>
+
+    <section class="panel">
+      <div class="panel-h"><span class="badge A">▦</span><h2>分組明細 <span class="hint">每一類裡，最大的支出排在最前面</span></h2></div>
+      ${G ? `<div class="grp-grid">${G}</div>` : `<div class="ov-empty">幫項目選好「性質」後，這裡會分組列出。</div>`}
+    </section>
+
+    <section class="panel">
+      <div class="panel-h"><span class="badge A">📺</span><h2>訂閱專區 <span class="hint">最容易被忘記的隱形扣款</span></h2>
+        <div class="sum">每月訂閱 <b>$${money(gSub)}</b></div></div>
+      ${subHtml}
+    </section>
+
+    <section class="panel">
+      <div class="panel-h"><span class="badge A">💳</span><h2>信用卡固定扣款 <span class="hint">哪些東西每月固定刷哪張卡</span></h2></div>
+      ${ccHtml}
+    </section>
+  `;
+}
+
+/* ===================== 年度結算 ===================== */
+function annualTotals(y){
+  let income=0, surplusSum=0, aActual=0, bSpent=0, cManual=0;
+  for(let i=0;i<12;i++){
+    income     += (+y.income[i]||0);
+    surplusSum += surplus(y,i);
+    aActual    += y.accountA.reduce((s,it)=>s+(+it.actual[i]||0),0);
+    bSpent     += y.accountB.reduce((s,it)=>s+(+it.spent[i]||0),0);
+    cManual    += y.accountC.filter(it=>!it.locked).reduce((s,it)=>s+(+it.amount[i]||0),0);
+  }
+  const bonus = (y.bonuses||[]).reduce((s,b)=>s+(+b.amount||0),0);
+  const aBudget = sumAbudget(y)*12;
+  const bAnnual = sumBannual(y);
+  const totalIncome = income + bonus;
+  const totalExpense = aActual + bSpent;
+  const netSaving = totalIncome - totalExpense;
+  const cTotal = surplusSum + bonus + cManual;
+  const rate = totalIncome>0 ? netSaving/totalIncome*100 : 0;
+  return {income,bonus,totalIncome,aActual,aBudget,bSpent,bAnnual,cManual,surplusSum,cTotal,totalExpense,netSaving,rate};
+}
+// 年金複利（每年底投入一次）
+function fv(p,r,n){ if(p<=0) return 0; return r===0 ? p*n : p*((Math.pow(1+r,n)-1)/r); }
+
+function renderAnnual(){
+  const y = curYear(); ensureLockedC(y);
+  const t = annualTotals(y);
+  const pos = t.netSaving>=0;
+  let msg;
+  if(t.netSaving<=0) msg="今年收支打平或透支，先從守住每月預算開始，下個月就會不一樣 💪";
+  else if(t.rate>=30) msg="儲蓄率超過 30%，理財紀律非常漂亮，這就是老派的力量 👏";
+  else if(t.rate>=15) msg="穩健的儲蓄率，持續下去複利會幫你做大 🚀";
+  else msg="有存下來就是好的開始，試著再多守住一點預算，明年更有感 🌱";
+  const avgMonthIncome = t.income/12;
+  const monthsEq = avgMonthIncome>0 ? t.netSaving/avgMonthIncome : 0;
+
+  // 累積儲蓄曲線
+  let cum=0; const pts=[];
+  for(let i=0;i<12;i++){
+    const net = (+y.income[i]||0) + bonusAtIndex(y,i)
+              - y.accountA.reduce((s,it)=>s+(+it.actual[i]||0),0)
+              - y.accountB.reduce((s,it)=>s+(+it.spent[i]||0),0);
+    cum += net; pts.push({label:monthLabel(i), net, cum});
+  }
+  const W=720,H=240,padL=10,padR=10,padT=16,padB=26;
+  const xs = i => padL + (W-padL-padR)*(i/11);
+  const vals = pts.map(p=>p.cum); let lo=Math.min(0,...vals), hi=Math.max(0,...vals); if(hi===lo) hi=lo+1;
+  const ys = v => padT + (H-padT-padB)*(1-(v-lo)/(hi-lo));
+  const linePts = pts.map((p,i)=>`${xs(i).toFixed(1)},${ys(p.cum).toFixed(1)}`).join(" ");
+  const areaPts = `${xs(0).toFixed(1)},${ys(lo).toFixed(1)} ${linePts} ${xs(11).toFixed(1)},${ys(lo).toFixed(1)}`;
+  const dots = pts.map((p,i)=>`<circle cx="${xs(i).toFixed(1)}" cy="${ys(p.cum).toFixed(1)}" r="3.6" fill="${p.net<0?'#e0533d':'#15233b'}"></circle>`).join("");
+  const xlabels = pts.map((p,i)=>`<text x="${xs(i).toFixed(1)}" y="${H-8}" font-size="10" fill="#9aa6b8" text-anchor="middle">${p.label}</text>`).join("");
+
+  // 獎金清單
+  const monthOpts = sel => { let o=""; for(let m=1;m<=12;m++) o+=`<option value="${m}" ${Number(sel)===m?"selected":""}>${m}月</option>`; return o; };
+  const bonusRows = (y.bonuses||[]).map(b=>`
+    <div class="bonus-row" data-bid="${b.id}">
+      <input class="bn-name" data-bf="name" value="${esc(b.name)}" placeholder="獎金名稱（年終 / 考績 / 三節…）">
+      <input class="bn-amt" data-bf="amount" type="number" value="${b.amount||0}">
+      <select data-bf="month">${monthOpts(b.month)}</select>
+      <button class="icon-del" data-delbonus="${b.id}" title="刪除">🗑</button>
+    </div>`).join("");
+
+  const aDiff = t.aBudget - t.aActual, bDiff = t.bAnnual - t.bSpent;
+  const rate = (state.cmpRate!=null? state.cmpRate : 5);
+
+  document.getElementById("annualView").innerHTML = `
+    <div class="hero">
+      <div class="cap">${state.currentYear} 年度 · 收支管理成果</div>
+      <div class="big ${pos?"":"neg"}">${pos?"":"−"}$${money(Math.abs(t.netSaving))}</div>
+      <div class="cap">今年你${pos?"存下了":"透支了"}這麼多錢</div>
+      <div class="rate">儲蓄率 <b>${t.rate.toFixed(1)}%</b></div>
+      ${pos&&monthsEq>0?`<div class="compare">相當於你 <b style="color:#fff">${monthsEq.toFixed(1)}</b> 個月的薪水</div>`:""}
+      <div class="msg">${msg}</div>
+      <div class="note">＊此數字會隨你填入的「實際支出」即時更新；年中看是進行中的累計，年底填完才是完整結算。</div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-h"><span class="badge C">＄</span><h2>收支對帳 <span class="hint">全年總收入 − 實際支出 = 真正存下的錢</span></h2></div>
+      <div class="wf">
+        <div class="row plus"><span class="lab">全年月收入（實領 ×12）</span><span class="v">$${money(t.income)}</span></div>
+        <div class="row plus"><span class="lab">全年獎金<small>各筆加總</small></span><span class="v">$${money(t.bonus)}</span></div>
+        <div class="row plus" style="border-bottom:2px solid var(--line)"><span class="lab"><b>全年總收入</b></span><span class="v"><b>$${money(t.totalIncome)}</b></span></div>
+        <div class="row minus"><span class="lab">− 每月支出（Ａ帳戶實際 ×12）</span><span class="v">$${money(t.aActual)}</span></div>
+        <div class="row minus"><span class="lab">− 每年支出（Ｂ帳戶實際動用）</span><span class="v">$${money(t.bSpent)}</span></div>
+        <div class="row total"><span class="lab">＝ 全年淨儲蓄</span><span class="v ${pos?"pos":"neg"}">$${money(t.netSaving)}</span></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-h"><span class="badge B">▦</span><h2>三帳戶年度結算 <span class="hint">預算 vs 實際</span></h2></div>
+      <div class="stat3">
+        <div class="acard">
+          <div class="ah"><span class="badge A">Ａ</span><b>每月支出</b></div>
+          <div class="line"><span>年度預算</span><span>$${money(t.aBudget)}</span></div>
+          <div class="line"><span>年度實際</span><span>$${money(t.aActual)}</span></div>
+          <div class="verdict ${aDiff>=0?"good":"bad"}">${aDiff>=0?`守住預算，省下 $${money(aDiff)}`:`超出預算 $${money(-aDiff)}`}</div>
+        </div>
+        <div class="acard">
+          <div class="ah"><span class="badge B">Ｂ</span><b>每年支出（蓄水池）</b></div>
+          <div class="line"><span>年度額度</span><span>$${money(t.bAnnual)}</span></div>
+          <div class="line"><span>實際動用</span><span>$${money(t.bSpent)}</span></div>
+          <div class="verdict ${bDiff>=0?"good":"bad"}">${bDiff>=0?`年底剩餘額度 $${money(bDiff)}`:`超出額度 $${money(-bDiff)}`}</div>
+        </div>
+        <div class="acard">
+          <div class="ah"><span class="badge C">Ｃ</span><b>理財帳戶</b></div>
+          <div class="line"><span>每月結餘 ×12</span><span>$${money(t.surplusSum)}</span></div>
+          <div class="line"><span>獎金存入</span><span>$${money(t.bonus)}</span></div>
+          ${t.cManual?`<div class="line"><span>其他</span><span>$${money(t.cManual)}</span></div>`:""}
+          <div class="verdict mut">全年累積進帳 $${money(t.cTotal)}</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-h"><span class="badge B">📈</span><h2>累積儲蓄曲線 <span class="hint">一整年存款的累積走勢</span></h2></div>
+      <div class="chartbox">
+        <svg viewBox="0 0 ${W} ${H}">
+          <line x1="${padL}" y1="${ys(0).toFixed(1)}" x2="${W-padR}" y2="${ys(0).toFixed(1)}" stroke="#dfe5ee" stroke-width="1" stroke-dasharray="3 3"></line>
+          <polygon points="${areaPts}" fill="rgba(240,138,36,.10)"></polygon>
+          <polyline points="${linePts}" fill="none" stroke="#f08a24" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></polyline>
+          ${dots}${xlabels}
+        </svg>
+        <div class="chart-legend"><span><i style="background:#15233b"></i>累積儲蓄</span><span><i style="background:#e0533d"></i>該月負流量（動用獎金）</span></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-h"><span class="badge C">＄</span><h2>年度獎金 <span class="hint">可多筆、各自選入帳月份；自動計入收入與 Ｃ帳戶</span></h2>
+        <div class="sum">年度獎金合計 <b id="bonusSum">$${money(t.bonus)}</b></div></div>
+      <div class="panel-body">
+        <div class="bonus-head"><span>獎金名稱</span><span>金額</span><span>入帳月份</span><span></span></div>
+        <div id="bonusList">${bonusRows || `<div class="empty">尚無獎金，點下方按鈕新增</div>`}</div>
+        <button class="btn-add" id="btnAddBonus" style="margin-top:10px">＋ 新增一筆獎金</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-h"><span class="badge A">%</span><h2>複利試算 <span class="hint">如果每年都存下這筆錢拿去投資</span></h2></div>
+      <div class="cmp-ctl">假設年化報酬率 <input id="cmpRate" type="number" value="${rate}" min="0" max="30" step="0.5"> %　·　每年投入 <b style="color:var(--navy)">$${money(Math.max(t.netSaving,0))}</b></div>
+      <div class="cmp-grid">
+        ${[10,20,30].map(n=>{ const v=fv(Math.max(t.netSaving,0),rate/100,n), p=Math.max(t.netSaving,0)*n;
+          return `<div class="cmp"><div class="yr">${n} 年後</div><div class="fv">$${money(v)}</div><div class="br">本金 $${money(p)}　獲利 <b>$${money(v-p)}</b></div></div>`; }).join("")}
+      </div>
+      <div style="padding:0 16px 16px; font-size:11.5px; color:var(--mut)">＊試算採年金複利（每年底投入一次），僅供示意，實際報酬會波動。</div>
+    </section>
+  `;
+}
+
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+/* ===================== EVENTS ===================== */
+// month tabs
+document.getElementById("monthTabs").addEventListener("click", e=>{
+  const b = e.target.closest(".mtab"); if(!b) return;
+  state.ui.monthIndex = +b.dataset.mi; save(); render();
+});
+
+// year select
+document.getElementById("yearSel").addEventListener("change", e=>{
+  state.currentYear = e.target.value; save(); render();
+});
+
+// start month
+document.getElementById("startMonth").addEventListener("change", e=>{
+  let v = parseInt(e.target.value,10);
+  if(isNaN(v)||v<1) v=1; if(v>12) v=12;
+  curYear().startMonth = v; e.target.value=v; save(); render();
+});
+
+// add year (copy previous year's items, zero the figures)
+document.getElementById("btnAddYear").addEventListener("click", ()=>{
+  const years = Object.keys(state.years).map(Number).sort((a,b)=>a-b);
+  const input = prompt("要新增哪一個年度？（會自動複製目前年度的項目與預算，金額歸零讓你重填）", String((years[years.length-1]||2026)+1));
+  if(input===null) return;
+  const yr = String(parseInt(input,10));
+  if(!yr || yr==="NaN"){ toast("請輸入有效的年份"); return; }
+  if(state.years[yr]){ toast(yr+" 年度已存在"); state.currentYear=yr; state.ui.monthIndex=0; save(); render(); return; }
+  const src = curYear();
+  const a12 = ()=>Array(12).fill(0);
+  state.years[yr] = {
+    startMonth: src.startMonth,
+    income: src.income.slice(),                 // 收入沿用
+    accountA: src.accountA.map(it=>({id:uid(), name:it.name, budget:it.budget, actual:a12(), nature:it.nature||"", pay:it.pay||"", card:it.card||""})),
+    accountB: src.accountB.map(it=>({id:uid(), name:it.name, annual:it.annual, spent:a12(), pay:it.pay||"", card:it.card||""})), // 額度跨年度重新計算
+    accountC: src.accountC.map(it=>({id:uid(), name:it.name, amount:a12(), ...(it.locked?{locked:true}:{}), ...(it.auto?{auto:it.auto}:{})})),
+    bonuses: (src.bonuses||[]).map(b=>({id:uid(), name:b.name, amount:b.amount, month:b.month})), // 獎金沿用（金額多半相近，可再微調）
+  };
+  ensureLockedC(state.years[yr]);
+  state.currentYear = yr; state.ui.monthIndex = 0; save(); render();
+  toast("已新增 "+yr+" 年度（項目已複製，金額歸零）");
+});
+
+// clear whole year (with confirm)
+document.getElementById("btnClearYear").addEventListener("click", ()=>{
+  const yr = state.currentYear;
+  if(!confirm(`確定要清空「${yr} 年度」全部資料嗎？\n\n會刪除這個年度 12 個月的所有項目與金額，此動作無法復原。\n（其他年度不受影響）`)) return;
+  if(!confirm(`再次確認：真的要清空 ${yr} 年度嗎？`)) return;
+  state.years[yr] = {startMonth: curYear().startMonth, income:Array(12).fill(0), accountA:[], accountB:[], accountC:[], bonuses:[]};
+  ensureLockedC(state.years[yr]);
+  state.ui.monthIndex = 0; save(); render();
+  toast(yr+" 年度已清空");
+});
+
+// 一鍵把本月「實際」帶入「預算」金額（A 帳戶）；保留手動輸入，帶入後仍可個別修改
+document.getElementById("btnCopyBudgetA").addEventListener("click", ()=>{
+  const y = curYear(), i = state.ui.monthIndex;
+  if(i>=12) return;
+  if(!y.accountA.length){ toast("目前沒有每月支出項目"); return; }
+  const hasData = y.accountA.some(it=>(+it.actual[i]||0)!==0);
+  if(hasData && !confirm(`本月（${monthLabel(i)}）已有填寫的實際金額，確定要全部覆蓋成「預算金額」嗎？`)) return;
+  y.accountA.forEach(it=>{ it.actual[i] = +it.budget||0; });
+  save(); render();
+  toast(`已將 ${monthLabel(i)} 的實際金額帶入預算值，可再個別微調`);
+});
+
+// add item
+document.querySelectorAll(".btn-add").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    const acc = btn.dataset.acc, y = curYear(), a12 = ()=>Array(12).fill(0);
+    if(acc==="A") y.accountA.push({id:uid(), name:"新項目", budget:0, actual:a12(), nature:"", pay:"", card:""});
+    if(acc==="B") y.accountB.push({id:uid(), name:"新項目", annual:0, spent:a12(), pay:"", card:""});
+    if(acc==="C") y.accountC.push({id:uid(), name:"新項目", amount:a12()});
+    save(); render();
+  });
+});
+
+// delegated input edits + deletes (whole document body)
+document.body.addEventListener("input", e=>{
+  const inp = e.target;
+  const tr = inp.closest("tr[data-id]"); if(!tr) return;
+  const id = tr.dataset.id, f = inp.dataset.f; if(!f) return;
+  const y = curYear(), i = state.ui.monthIndex;
+  const find = arr => arr.find(x=>x.id===id);
+  let it = find(y.accountA)||find(y.accountB)||find(y.accountC); if(!it) return;
+  if(f==="name") it.name = inp.value;
+  else if(f==="budget") it.budget = +inp.value||0;
+  else if(f==="actual"){ it.actual[i] = +inp.value||0; }
+  else if(f==="annual") it.annual = +inp.value||0;
+  else if(f==="spent"){ it.spent[i] = +inp.value||0; }
+  else if(f==="amount"){ it.amount[i] = +inp.value||0; }
+  else if(f==="nature"){ it.nature = inp.value; inp.className = "tag-sel nat-"+(inp.value||"none"); }
+  else if(f==="pay"){ it.pay = inp.value; inp.className = "tag-sel pay-"+(inp.value||"none"); const ci = tr.querySelector(".card-in"); if(ci) ci.style.display = inp.value==="card" ? "" : "none"; }
+  else if(f==="card"){ it.card = inp.value; }
+  save();
+  // light live-update without full re-render (keep focus)
+  if(f==="actual"){ renderKpis(); document.getElementById("sumA").textContent = money(y.accountA.reduce((s,x)=>s+(x.actual[i]||0),0)); refreshDiff(tr, it, i); }
+  else if(f==="budget"){ document.getElementById("sumAbudget").textContent = money(sumAbudget(y)); refreshDiff(tr, it, i); updateSurplusRow(); }
+  else if(f==="annual"){
+    const allocCell = tr.querySelector(".num-in.ro"); if(allocCell) allocCell.value = money((+inp.value||0)/12);
+    document.getElementById("sumBannual").textContent = money(sumBannual(y));
+    document.getElementById("sumBalloc").textContent = money(sumBalloc(y));
+    renderCardsB(); renderKpis(); updateSurplusRow();
+  }
+  else if(f==="spent"){ renderCardsB(); }
+  else if(f==="amount"){ updateSurplusRow(); }
+});
+// 更新鎖定的「每月結餘」自動值與 C 帳戶合計（不重建表格，保留輸入焦點）
+function updateSurplusRow(){
+  const y = curYear(), i = state.ui.monthIndex; ensureLockedC(y);
+  const surplusId = y.accountC[0].id;
+  const tr = document.querySelector(`#tbodyC tr[data-id="${surplusId}"]`);
+  const val = surplus(y,i);
+  if(tr){ const cell = tr.querySelector(".num-in.ro"); if(cell) cell.value = money(val); }
+  const manual = y.accountC.filter(it=>!it.locked).reduce((s,it)=>s+(+it.amount[i]||0),0);
+  document.getElementById("sumC").textContent = money(val + bonusAtIndex(y,i) + manual);
+}
+function refreshDiff(tr, it, i){
+  const cell = tr.querySelector(".diff"); if(!cell) return;
+  const diff = (it.budget||0) - (it.actual[i]||0);
+  cell.textContent = money(diff); cell.className = "diff " + (diff<0?"neg":"pos");
+}
+
+document.body.addEventListener("click", e=>{
+  const del = e.target.closest("[data-del]"); if(!del) return;
+  const acc = del.dataset.del, id = del.dataset.id, y = curYear();
+  const key = acc==="A"?"accountA":acc==="B"?"accountB":"accountC";
+  const it = y[key].find(x=>x.id===id);
+  if(!confirm(`確定刪除「${it?it.name:""}」這個項目嗎？`)) return;
+  y[key] = y[key].filter(x=>x.id!==id);
+  save(); render();
+});
+
+/* ---------- export / import ---------- */
+document.getElementById("btnExport").addEventListener("click", ()=>{
+  const blob = new Blob([JSON.stringify(state,null,2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "ABC預算表_備份_" + state.currentYear + ".json";
+  a.click(); URL.revokeObjectURL(a.href);
+  toast("已匯出備份檔");
+});
+document.getElementById("btnImport").addEventListener("click", ()=> document.getElementById("fileImport").click());
+document.getElementById("fileImport").addEventListener("change", e=>{
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const obj = JSON.parse(reader.result);
+      if(!obj.years || typeof obj.years!=="object") throw new Error("檔案格式不符");
+      if(!confirm("匯入備份會覆蓋目前所有資料，確定嗎？\n（建議先匯出目前資料備份）")) return;
+      state = obj; state._seq = state._seq||0;
+      if(!state.ui) state.ui={monthIndex:0};
+      if(!state.years[state.currentYear]) state.currentYear = Object.keys(state.years)[0];
+      Object.values(state.years).forEach(yy=>{ ensureLockedC(yy); ensureItemFields(yy); });
+      save(); render(); toast("匯入成功");
+    }catch(err){ alert("匯入失敗:"+err.message); }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+});
+
+/* ---------- 本月收入 / 獎金清單 / 複利率（change 後生效）---------- */
+document.body.addEventListener("change", e=>{
+  const el = e.target;
+  if(el.id==="incomeInput"){
+    curYear().income[state.ui.monthIndex] = +el.value||0;
+    save(); render();
+  } else if(el.id==="cmpRate"){
+    state.cmpRate = +el.value||0; save(); renderAnnual();
+  } else if(el.dataset && el.dataset.bf){
+    const row = el.closest("[data-bid]"); if(!row) return;
+    const b = (curYear().bonuses||[]).find(x=>x.id===row.dataset.bid); if(!b) return;
+    const f = el.dataset.bf;
+    if(f==="name") b.name = el.value;
+    else if(f==="amount") b.amount = +el.value||0;
+    else if(f==="month") b.month = +el.value||1;
+    save(); renderAnnual();
+  }
+});
+
+/* ---------- 年度結算：獎金新增 / 刪除 ---------- */
+document.body.addEventListener("click", e=>{
+  if(e.target.closest("#btnAddBonus")){
+    const y = curYear(); if(!y.bonuses) y.bonuses=[];
+    y.bonuses.push({id:uid(), name:"新獎金", amount:0, month:1});
+    save(); renderAnnual(); return;
+  }
+  const db = e.target.closest("[data-delbonus]");
+  if(db){
+    const y = curYear(), id = db.dataset.delbonus;
+    const b = (y.bonuses||[]).find(x=>x.id===id);
+    if(!confirm(`確定刪除獎金「${b?b.name:""}」嗎？`)) return;
+    y.bonuses = y.bonuses.filter(x=>x.id!==id); save(); renderAnnual();
+  }
+});
+
+/* ---------- 數字欄位：取消滑鼠滾輪調整（保留上下鍵與手動輸入）---------- */
+document.addEventListener("wheel", e=>{
+  const el = e.target;
+  if(el && el.tagName==="INPUT" && el.type==="number" && el===document.activeElement) el.blur();
+}, {passive:true});
+
+/* ---------- boot ---------- */
+load();
+render();
+</script>
+</body>
+</html>
