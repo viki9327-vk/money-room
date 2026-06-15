@@ -246,12 +246,31 @@
   .cc-item .v{color:var(--navy); font-weight:600; white-space:nowrap; margin-left:10px;}
   .cc-sec{font-size:11.5px; color:var(--mut); margin:10px 0 2px; font-weight:600;}
 
+  /* ---------- 家庭模式 ---------- */
+  .fam-toggle{cursor:pointer; user-select:none; gap:6px;}
+  .fam-toggle input{width:16px; height:16px; accent-color:var(--orange); cursor:pointer;}
+  #memberBar{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:14px;}
+  #memberBar .mf-lab{font-size:13px; color:var(--mut);}
+  .mfilt{background:#fff; border:1px solid var(--line); border-radius:20px; padding:7px 13px; font-size:13px; color:var(--ink); font-weight:600;}
+  .mfilt b{color:var(--navy); margin-left:3px;}
+  .mfilt:hover{border-color:var(--mc,var(--orange));}
+  .mfilt.active{background:var(--mc,var(--navy)); color:#fff; border-color:var(--mc,var(--navy));}
+  .mfilt.active b{color:#fff;}
+  .tag-sel.own-h{color:#2d5680; border-color:#bcd0e6; background:#eef4fb; font-weight:600;}
+  .tag-sel.own-w{color:#b14e72; border-color:#eccdd9; background:#fdeef4; font-weight:600;}
+  .tag-sel.own-share{color:#5a6678; border-color:#d2d9e3; background:#f2f4f8; font-weight:600;}
+  .own-mini{display:inline-block; font-size:10.5px; padding:1px 7px; border-radius:10px; margin-left:6px; vertical-align:1px; font-weight:600;}
+  .inc2{display:flex; align-items:center; gap:5px; margin:2px 0;}
+  .inc2 span{font-size:12px; color:var(--mut);}
+  .kpi-in.sm{font-size:16px; padding:4px 6px; width:auto; flex:1; min-width:0;}
+  .mgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; padding:4px 16px 16px;}
+
   @media(max-width:780px){
     .kpis{grid-template-columns:repeat(2,1fr)}
     .sumtable .cards{grid-template-columns:1fr}
     .stat3,.cmp-grid{grid-template-columns:1fr}
     .hero .big{font-size:38px;}
-    .grp-grid,.cc-grid{grid-template-columns:1fr}
+    .grp-grid,.cc-grid,.mgrid{grid-template-columns:1fr}
     .ov-split{grid-template-columns:1fr}
     .chips{margin-left:0; width:100%;}
     .num-in,.nm-in,.kpi-in,.bonus-row input{font-size:16px;}
@@ -304,12 +323,14 @@
       <input type="number" id="startMonth" min="1" max="12">
       <span>月起算</span>
     </div>
+    <label class="ctl fam-toggle"><input type="checkbox" id="famToggle"> 👨‍👩‍👧 家庭模式（夫妻分開記）</label>
     <button class="btn-danger" id="btnClearYear" style="margin-left:auto">清空本年度全部資料</button>
   </div>
 
   <div class="months" id="monthTabs"></div>
 
   <div id="monthlyView">
+  <div id="memberBar" style="display:none"></div>
   <div class="kpis" id="kpis"></div>
 
   <!-- A -->
@@ -400,6 +421,14 @@ const PAYS = [
   {k:"cash",    label:"💵 現金"},
   {k:"auto",    label:"🔁 自動扣款"},
 ];
+/* ---------- 家庭成員（家庭模式用）---------- */
+const MEMBERS = [
+  {k:"h",     label:"先生", color:"#3a6ea5"},
+  {k:"w",     label:"太太", color:"#c2557a"},
+  {k:"share", label:"共同", color:"#7a879a"},
+];
+const ownerKey = it => { const o = it && it.owner; return (o==="h"||o==="w"||o==="share") ? o : "share"; };
+function ownerOptions(sel){ sel=(sel==="h"||sel==="w"||sel==="share")?sel:"share"; return MEMBERS.map(m=>`<option value="${m.k}" ${sel===m.k?"selected":""}>${m.label}</option>`).join(""); }
 
 /* ---------- 預設範例資料（取自你的 Excel 示範值） ---------- */
 function defaultYear(){
@@ -407,32 +436,33 @@ function defaultYear(){
   return {
     startMonth: 3,
     income: Array(12).fill(50000),
+    incomeW: Array(12).fill(0),
     accountA: [
-      {id:uid(), name:"伙食費", budget:6000, actual:a12(), nature:"var", pay:"cash", card:""},
-      {id:uid(), name:"交通費(油費機油齒輪油)", budget:1000, actual:a12(), nature:"var", pay:"", card:""},
-      {id:uid(), name:"水電瓦斯費", budget:600, actual:a12(), nature:"var", pay:"auto", card:""},
-      {id:uid(), name:"房租費", budget:11000, actual:a12(), nature:"fixed", pay:"transfer", card:""},
-      {id:uid(), name:"營養品", budget:500, actual:a12(), nature:"sub", pay:"card", card:"信用卡A"},
-      {id:uid(), name:"手機月租費", budget:500, actual:a12(), nature:"fixed", pay:"card", card:"信用卡A"},
-      {id:uid(), name:"交際費", budget:1000, actual:a12(), nature:"var", pay:"", card:""},
-      {id:uid(), name:"寵物支出", budget:1000, actual:a12(), nature:"var", pay:"", card:""},
-      {id:uid(), name:"娛樂費", budget:2000, actual:a12(), nature:"var", pay:"card", card:"信用卡B"},
+      {id:uid(), name:"伙食費", budget:6000, actual:a12(), nature:"var", pay:"cash", card:"", owner:"share"},
+      {id:uid(), name:"交通費(油費機油齒輪油)", budget:1000, actual:a12(), nature:"var", pay:"", card:"", owner:"share"},
+      {id:uid(), name:"水電瓦斯費", budget:600, actual:a12(), nature:"var", pay:"auto", card:"", owner:"share"},
+      {id:uid(), name:"房租費", budget:11000, actual:a12(), nature:"fixed", pay:"transfer", card:"", owner:"share"},
+      {id:uid(), name:"營養品", budget:500, actual:a12(), nature:"sub", pay:"card", card:"信用卡A", owner:"w"},
+      {id:uid(), name:"手機月租費", budget:500, actual:a12(), nature:"fixed", pay:"card", card:"信用卡A", owner:"h"},
+      {id:uid(), name:"交際費", budget:1000, actual:a12(), nature:"var", pay:"", card:"", owner:"h"},
+      {id:uid(), name:"寵物支出", budget:1000, actual:a12(), nature:"var", pay:"", card:"", owner:"share"},
+      {id:uid(), name:"娛樂費", budget:2000, actual:a12(), nature:"var", pay:"card", card:"信用卡B", owner:"share"},
     ],
     accountB: [
-      {id:uid(), name:"儲蓄保險", annual:60000, spent:a12(), pay:"card", card:"信用卡A"},
-      {id:uid(), name:"保險(產險+個人保障)", annual:18000, spent:a12(), pay:"auto", card:""},
-      {id:uid(), name:"父母孝養費", annual:8000, spent:a12(), pay:"transfer", card:""},
-      {id:uid(), name:"機車燃料稅", annual:450, spent:a12(), pay:"", card:""},
-      {id:uid(), name:"所得稅", annual:1500, spent:a12(), pay:"", card:""},
-      {id:uid(), name:"旅遊費(國內外,演唱會)", annual:15000, spent:a12(), pay:"card", card:"信用卡B"},
-      {id:uid(), name:"日常雜費", annual:10000, spent:a12(), pay:"", card:""},
-      {id:uid(), name:"治裝費", annual:5000, spent:a12(), pay:"", card:""},
-      {id:uid(), name:"美髮費", annual:7000, spent:a12(), pay:"", card:""},
-      {id:uid(), name:"美容費", annual:5000, spent:a12(), pay:"", card:""},
-      {id:uid(), name:"雜費", annual:10000, spent:a12(), pay:"", card:""},
-      {id:uid(), name:"醫療費", annual:2000, spent:a12(), pay:"", card:""},
-      {id:uid(), name:"網路費", annual:3000, spent:a12(), pay:"card", card:"信用卡A"},
-      {id:uid(), name:"車輛維修保養費", annual:9000, spent:a12(), pay:"", card:""},
+      {id:uid(), name:"儲蓄保險", annual:60000, spent:a12(), pay:"card", card:"信用卡A", owner:"share"},
+      {id:uid(), name:"保險(產險+個人保障)", annual:18000, spent:a12(), pay:"auto", card:"", owner:"share"},
+      {id:uid(), name:"父母孝養費", annual:8000, spent:a12(), pay:"transfer", card:"", owner:"share"},
+      {id:uid(), name:"機車燃料稅", annual:450, spent:a12(), pay:"", card:"", owner:"h"},
+      {id:uid(), name:"所得稅", annual:1500, spent:a12(), pay:"", card:"", owner:"h"},
+      {id:uid(), name:"旅遊費(國內外,演唱會)", annual:15000, spent:a12(), pay:"card", card:"信用卡B", owner:"share"},
+      {id:uid(), name:"日常雜費", annual:10000, spent:a12(), pay:"", card:"", owner:"share"},
+      {id:uid(), name:"治裝費", annual:5000, spent:a12(), pay:"", card:"", owner:"w"},
+      {id:uid(), name:"美髮費", annual:7000, spent:a12(), pay:"", card:"", owner:"w"},
+      {id:uid(), name:"美容費", annual:5000, spent:a12(), pay:"", card:"", owner:"w"},
+      {id:uid(), name:"雜費", annual:10000, spent:a12(), pay:"", card:"", owner:"share"},
+      {id:uid(), name:"醫療費", annual:2000, spent:a12(), pay:"", card:"", owner:"share"},
+      {id:uid(), name:"網路費", annual:3000, spent:a12(), pay:"card", card:"信用卡A", owner:"share"},
+      {id:uid(), name:"車輛維修保養費", annual:9000, spent:a12(), pay:"", card:"", owner:"h"},
     ],
     accountC: [
       {id:uid(), name:"每月結餘", amount:a12(), locked:true, auto:"surplus"},
@@ -447,13 +477,13 @@ function defaultYear(){
 /* ---------- state ---------- */
 let state;
 function freshState(){
-  state = {schemaVersion:1, _seq:0, currentYear:"2026", ui:{monthIndex:0}, years:{}};
+  state = {schemaVersion:1, _seq:0, currentYear:"2026", familyMode:false, ui:{monthIndex:0, memberFilter:"all"}, years:{}};
   state.years["2026"] = defaultYear();
 }
 function load(){
   try{
     const raw = localStorage.getItem(LS_KEY);
-    if(raw){ state = JSON.parse(raw); state._seq = state._seq||0; if(!state.ui) state.ui={monthIndex:0}; Object.values(state.years).forEach(y=>{ ensureLockedC(y); ensureItemFields(y); }); return; }
+    if(raw){ state = JSON.parse(raw); state._seq = state._seq||0; if(!state.ui) state.ui={monthIndex:0}; if(state.familyMode===undefined) state.familyMode=false; if(!state.ui.memberFilter) state.ui.memberFilter="all"; Object.values(state.years).forEach(y=>{ ensureLockedC(y); ensureItemFields(y); }); return; }
   }catch(e){ console.warn(e); }
   freshState(); save();
 }
@@ -464,8 +494,10 @@ function curYear(){ return state.years[state.currentYear]; }
 const sumAbudget = y => y.accountA.reduce((s,it)=>s+(+it.budget||0),0);
 const sumBannual = y => y.accountB.reduce((s,it)=>s+(+it.annual||0),0);
 const sumBalloc  = y => y.accountB.reduce((s,it)=>s+(+it.annual||0)/12,0);
+// 家庭模式時，當月收入 = 先生 + 太太；單人模式只算 income
+const incomeAt = (y,i) => (+(y.income[i]||0)) + (state && state.familyMode ? +((y.incomeW&&y.incomeW[i])||0) : 0);
 // 每月結餘（自動）= 每月收入 − 每月支出預算 − 年支出每月提撥
-const surplus = (y,i) => (+y.income[i]||0) - sumAbudget(y) - sumBalloc(y);
+const surplus = (y,i) => incomeAt(y,i) - sumAbudget(y) - sumBalloc(y);
 
 // 某月（分頁索引 i）入帳的獎金合計 = 該月份所有獎金加總
 function bonusAtIndex(y,i){
@@ -490,10 +522,11 @@ function ensureLockedC(y){
   y.accountC = [s, b, ...rest];
 }
 
-// 補上新欄位（性質 / 付款方式 / 卡別），讓舊備份與舊資料相容
+// 補上新欄位（性質 / 付款方式 / 卡別 / 成員 / 太太收入），讓舊備份與舊資料相容
 function ensureItemFields(y){
-  (y.accountA||[]).forEach(it=>{ if(it.nature===undefined) it.nature=""; if(it.pay===undefined) it.pay=""; if(it.card===undefined) it.card=""; });
-  (y.accountB||[]).forEach(it=>{ if(it.pay===undefined) it.pay=""; if(it.card===undefined) it.card=""; });
+  if(!Array.isArray(y.incomeW)) y.incomeW = Array(12).fill(0);
+  (y.accountA||[]).forEach(it=>{ if(it.nature===undefined) it.nature=""; if(it.pay===undefined) it.pay=""; if(it.card===undefined) it.card=""; if(it.owner===undefined) it.owner=""; });
+  (y.accountB||[]).forEach(it=>{ if(it.pay===undefined) it.pay=""; if(it.card===undefined) it.card=""; if(it.owner===undefined) it.owner=""; });
 }
 
 /* ---------- month helpers ---------- */
@@ -515,6 +548,7 @@ function toast(msg){
 function render(){
   renderYearSel();
   document.getElementById("startMonth").value = curYear().startMonth;
+  document.getElementById("famToggle").checked = !!state.familyMode;
   renderMonthTabs();
   const mi = state.ui.monthIndex;
   const mode = mi===12 ? "annual" : mi===13 ? "overview" : "monthly";
@@ -523,6 +557,7 @@ function render(){
   document.getElementById("overviewView").style.display = mode==="overview" ? "" : "none";
   if(mode==="annual"){ renderAnnual(); return; }
   if(mode==="overview"){ renderOverview(); return; }
+  renderMemberBar();
   renderKpis();
   renderA();
   renderB();
@@ -549,21 +584,28 @@ function renderMonthTabs(){
 
 function renderKpis(){
   const y = curYear(), i = state.ui.monthIndex;
-  const income = y.income[i]||0;
+  const fam = !!state.familyMode;
+  const ih = y.income[i]||0, iw = (y.incomeW&&y.incomeW[i])||0;
+  const income = fam ? ih+iw : ih;
   const aActual = y.accountA.reduce((s,it)=>s+(it.actual[i]||0),0);
   const bAlloc  = y.accountB.reduce((s,it)=>s+(it.annual||0)/12,0);
-  const cTotal  = y.accountC.reduce((s,it)=>s+(it.amount[i]||0),0);
   const flow = income - aActual - bAlloc;        // 淨流量 = 收入 - A實際 - B每月提撥
   const rate = income>0 ? (flow/income*100) : 0;
+  const incomeCard = fam
+    ? `<div class="kpi">
+         <div class="lab">本月家庭收入 · 先生＋太太</div>
+         <div class="inc2"><span>先</span><input id="incomeInput" class="kpi-in sm" type="number" value="${ih}"><span>太</span><input id="incomeInputW" class="kpi-in sm" type="number" value="${iw}"></div>
+         <div class="sub">合計 $${money(income)} · ${monthLabel(i)}</div>
+       </div>`
+    : `<div class="kpi">
+         <div class="lab">本月收入（實領）· 可直接修改</div>
+         <input id="incomeInput" class="kpi-in" type="number" value="${ih}">
+         <div class="sub">${monthLabel(i)}</div>
+       </div>`;
   const box = document.getElementById("kpis");
-  box.innerHTML = `
-    <div class="kpi">
-      <div class="lab">本月收入（實領）· 可直接修改</div>
-      <input id="incomeInput" class="kpi-in" type="number" value="${income}">
-      <div class="sub">${monthLabel(i)}</div>
-    </div>
+  box.innerHTML = incomeCard + `
     <div class="kpi ${flow<0?"warn":"good"}">
-      <div class="lab">本月淨流量</div>
+      <div class="lab">本月${fam?"家庭":""}淨流量</div>
       <div class="val">$${money(flow)}</div>
       <div class="flow-note" style="color:${flow<0?"var(--red)":"var(--green)"}">
         ${flow<0?"⚠ 負流量，需動用獎金支應":"✓ 收入足以覆蓋提撥"}
@@ -583,9 +625,10 @@ function renderKpis(){
 
 function renderA(){
   const y = curYear(), i = state.ui.monthIndex;
+  const items = shownA();
   const tb = document.getElementById("tbodyA");
-  if(!y.accountA.length){ tb.innerHTML = `<tr><td colspan="5" class="empty">尚無項目，點下方按鈕新增</td></tr>`; }
-  else tb.innerHTML = y.accountA.map(it=>{
+  if(!items.length){ tb.innerHTML = `<tr><td colspan="5" class="empty">${state.familyMode&&(state.ui.memberFilter||"all")!=="all"?"這位成員目前沒有每月支出項目":"尚無項目，點下方按鈕新增"}</td></tr>`; }
+  else tb.innerHTML = items.map(it=>{
     const act = it.actual[i]||0, diff = (it.budget||0) - act;
     return `<tr data-id="${it.id}">
       <td class="l"><input class="nm-in" data-f="name" value="${esc(it.name)}">${itemTags(it,"A")}</td>
@@ -595,15 +638,16 @@ function renderA(){
       <td><button class="icon-del" data-del="A" data-id="${it.id}" title="刪除">🗑</button></td>
     </tr>`;
   }).join("");
-  document.getElementById("sumA").textContent = money(y.accountA.reduce((s,it)=>s+(it.actual[i]||0),0));
-  document.getElementById("sumAbudget").textContent = money(sumAbudget(y));
+  document.getElementById("sumA").textContent = money(items.reduce((s,it)=>s+(it.actual[i]||0),0));
+  document.getElementById("sumAbudget").textContent = money(items.reduce((s,it)=>s+(+it.budget||0),0));
 }
 
 function renderB(){
   const y = curYear(), i = state.ui.monthIndex;
+  const items = shownB();
   const tb = document.getElementById("tbodyB");
-  if(!y.accountB.length){ tb.innerHTML = `<tr><td colspan="5" class="empty">尚無項目，點下方按鈕新增</td></tr>`; }
-  else tb.innerHTML = y.accountB.map(it=>{
+  if(!items.length){ tb.innerHTML = `<tr><td colspan="5" class="empty">${state.familyMode&&(state.ui.memberFilter||"all")!=="all"?"這位成員目前沒有每年支出項目":"尚無項目，點下方按鈕新增"}</td></tr>`; }
+  else tb.innerHTML = items.map(it=>{
     const alloc = (it.annual||0)/12;
     return `<tr data-id="${it.id}">
       <td class="l"><input class="nm-in" data-f="name" value="${esc(it.name)}">${itemTags(it,"B")}</td>
@@ -613,8 +657,8 @@ function renderB(){
       <td><button class="icon-del" data-del="B" data-id="${it.id}" title="刪除">🗑</button></td>
     </tr>`;
   }).join("");
-  document.getElementById("sumBalloc").textContent = money(sumBalloc(y));
-  document.getElementById("sumBannual").textContent = money(sumBannual(y));
+  document.getElementById("sumBalloc").textContent = money(items.reduce((s,it)=>s+(+it.annual||0)/12,0));
+  document.getElementById("sumBannual").textContent = money(items.reduce((s,it)=>s+(+it.annual||0),0));
 }
 
 function renderCardsB(){
@@ -685,12 +729,14 @@ function payOptions(sel){
   sel = sel||"";
   return PAYS.map(p=>`<option value="${p.k}" ${sel===p.k?"selected":""}>${p.label}</option>`).join("");
 }
-// 項目名稱下方的小標籤列（A：性質＋付款；B：固定顯示「不定期」＋付款）
+// 項目名稱下方的小標籤列（家庭模式：先加成員；A：性質＋付款；B：固定顯示「不定期」＋付款）
 function itemTags(it, acc){
   const pay = it.pay||"";
   const cardIn = `<input class="card-in" data-f="card" value="${esc(it.card||"")}" placeholder="卡別" style="display:${pay==="card"?"":"none"}">`;
+  const ownerSel = state.familyMode ? `<select class="tag-sel own-${ownerKey(it)}" data-f="owner">${ownerOptions(it.owner)}</select>` : "";
   if(acc==="B"){
     return `<div class="item-tags">
+      ${ownerSel}
       <span class="tag-static">不定期</span>
       <select class="tag-sel pay-${pay||"none"}" data-f="pay">${payOptions(pay)}</select>
       ${cardIn}
@@ -698,10 +744,38 @@ function itemTags(it, acc){
   }
   const nat = it.nature||"";
   return `<div class="item-tags">
+    ${ownerSel}
     <select class="tag-sel nat-${nat||"none"}" data-f="nature">${natOptions(nat)}</select>
     <select class="tag-sel pay-${pay||"none"}" data-f="pay">${payOptions(pay)}</select>
     ${cardIn}
   </div>`;
+}
+/* ---------- 家庭模式：篩選與成員彙整 ---------- */
+function shownA(){ const y=curYear(); const f=state.familyMode?(state.ui.memberFilter||"all"):"all"; return f==="all"?y.accountA:y.accountA.filter(it=>ownerKey(it)===f); }
+function shownB(){ const y=curYear(); const f=state.familyMode?(state.ui.memberFilter||"all"):"all"; return f==="all"?y.accountB:y.accountB.filter(it=>ownerKey(it)===f); }
+function memberMonthly(y){
+  const t={h:0,w:0,share:0};
+  y.accountA.forEach(it=>{ t[ownerKey(it)] += (+it.budget||0); });
+  y.accountB.forEach(it=>{ t[ownerKey(it)] += (+it.annual||0)/12; });
+  return t;
+}
+function memberItems(y,k){
+  const arr=[];
+  y.accountA.forEach(it=>{ if(ownerKey(it)===k) arr.push({name:it.name, monthly:+it.budget||0, pay:it.pay||"", card:it.card||""}); });
+  y.accountB.forEach(it=>{ if(ownerKey(it)===k) arr.push({name:it.name, monthly:(+it.annual||0)/12, pay:it.pay||"", card:it.card||""}); });
+  return arr;
+}
+function renderMemberBar(){
+  const bar=document.getElementById("memberBar");
+  if(!state.familyMode){ bar.style.display="none"; bar.innerHTML=""; return; }
+  bar.style.display="";
+  const y=curYear(), t=memberMonthly(y), fam=t.h+t.w+t.share, f=state.ui.memberFilter||"all";
+  const btn=(k,lab,val,color)=>`<button class="mfilt ${f===k?"active":""}" data-mf="${k}"${color?` style="--mc:${color}"`:""}>${lab} <b>$${money(val)}</b></button>`;
+  bar.innerHTML = `<span class="mf-lab">看誰的：</span>`
+    + btn("all","全部",fam,"")
+    + btn("h","先生",t.h,"#3a6ea5")
+    + btn("w","太太",t.w,"#c2557a")
+    + btn("share","共同",t.share,"#7a879a");
 }
 function payBadge(it){
   if((it.pay||"")!=="card") return "";
@@ -819,6 +893,31 @@ function renderOverview(){
     ccHtml = `<div class="ov-empty">還沒有標記為「💳 信用卡」付款的項目。<br>在每個支出項目的「付款方式」選 <b>💳 信用卡</b> 並填卡別，這裡就會列出<b>哪些東西每月固定刷哪張卡</b>、合計多少。</div>`;
   }
 
+  // 家庭成員分布（家庭模式才顯示）
+  let memberSection = "";
+  if(state.familyMode){
+    const tm = memberMonthly(y), fam = tm.h+tm.w+tm.share;
+    const cards = MEMBERS.map(m=>{
+      const its = memberItems(y,m.k).sort((a,b)=>b.monthly-a.monthly);
+      const tot = tm[m.k], share = fam>0?Math.round(tot/fam*100):0;
+      const rows = its.length ? its.map(it=>{
+        const pct = tot>0 ? Math.max(it.monthly/tot*100, it.monthly>0?3:0) : 0;
+        return `<div class="gitem"><span class="gname">${esc(it.name)}${payBadge(it)}</span><span class="gval">$${money(it.monthly)}</span></div><div class="gbar"><i style="width:${pct}%;background:${m.color}"></i></div>`;
+      }).join("") : `<div class="grp-share" style="margin-top:6px">尚無項目</div>`;
+      return `<div class="grp">
+        <div class="grp-h"><span class="gdot" style="background:${m.color}"></span><b>${m.label}</b><span class="gcount">${its.length} 項</span><span class="gtot">$${money(tot)}<small> /月</small></span></div>
+        <div class="grp-share">佔家庭 ${share}%</div>
+        ${rows}
+      </div>`;
+    }).join("");
+    memberSection = `
+    <section class="panel">
+      <div class="panel-h"><span class="badge B">👪</span><h2>家庭成員分布 <span class="hint">先生 / 太太 / 共同 各花多少（每月）</span></h2>
+        <div class="sum">家庭每月合計 <b>$${money(fam)}</b></div></div>
+      <div class="mgrid">${cards}</div>
+    </section>`;
+  }
+
   const nudge = gNone>0 ? `<div class="ov-nudge">⚠ 還有 <b>${groups.none.length}</b> 個每月支出項目沒設定「性質」。回各月份分頁，幫項目選好固定／訂閱／變動，這頁的分析會更準。</div>` : "";
 
   document.getElementById("overviewView").innerHTML = `
@@ -834,6 +933,8 @@ function renderOverview(){
       </div>
       ${total>0 ? `<div class="ov-split"><div>${donut(slices,total)}</div><div class="legend2">${legend}</div></div>` : `<div class="ov-empty">還沒有資料可以分析。先到各月份分頁填預算，並幫項目選好「性質」。</div>`}
     </section>
+
+    ${memberSection}
 
     <section class="panel">
       <div class="panel-h"><span class="badge A">▦</span><h2>分組明細 <span class="hint">每一類裡，最大的支出排在最前面</span></h2></div>
@@ -857,7 +958,7 @@ function renderOverview(){
 function annualTotals(y){
   let income=0, surplusSum=0, aActual=0, bSpent=0, cManual=0;
   for(let i=0;i<12;i++){
-    income     += (+y.income[i]||0);
+    income     += incomeAt(y,i);
     surplusSum += surplus(y,i);
     aActual    += y.accountA.reduce((s,it)=>s+(+it.actual[i]||0),0);
     bSpent     += y.accountB.reduce((s,it)=>s+(+it.spent[i]||0),0);
@@ -891,7 +992,7 @@ function renderAnnual(){
   // 累積儲蓄曲線
   let cum=0; const pts=[];
   for(let i=0;i<12;i++){
-    const net = (+y.income[i]||0) + bonusAtIndex(y,i)
+    const net = incomeAt(y,i) + bonusAtIndex(y,i)
               - y.accountA.reduce((s,it)=>s+(+it.actual[i]||0),0)
               - y.accountB.reduce((s,it)=>s+(+it.spent[i]||0),0);
     cum += net; pts.push({label:monthLabel(i), net, cum});
@@ -1010,6 +1111,20 @@ document.getElementById("monthTabs").addEventListener("click", e=>{
   state.ui.monthIndex = +b.dataset.mi; save(); render();
 });
 
+// 家庭模式開關
+document.getElementById("famToggle").addEventListener("change", e=>{
+  state.familyMode = e.target.checked;
+  state.ui.memberFilter = "all";
+  save(); render();
+  toast(state.familyMode ? "已開啟家庭模式：每個項目可設定先生／太太／共同" : "已關閉家庭模式（資料仍保留）");
+});
+
+// 成員篩選（看誰的）
+document.getElementById("memberBar").addEventListener("click", e=>{
+  const b = e.target.closest(".mfilt"); if(!b) return;
+  state.ui.memberFilter = b.dataset.mf; save(); render();
+});
+
 // year select
 document.getElementById("yearSel").addEventListener("change", e=>{
   state.currentYear = e.target.value; save(); render();
@@ -1035,8 +1150,9 @@ document.getElementById("btnAddYear").addEventListener("click", ()=>{
   state.years[yr] = {
     startMonth: src.startMonth,
     income: src.income.slice(),                 // 收入沿用
-    accountA: src.accountA.map(it=>({id:uid(), name:it.name, budget:it.budget, actual:a12(), nature:it.nature||"", pay:it.pay||"", card:it.card||""})),
-    accountB: src.accountB.map(it=>({id:uid(), name:it.name, annual:it.annual, spent:a12(), pay:it.pay||"", card:it.card||""})), // 額度跨年度重新計算
+    incomeW: (Array.isArray(src.incomeW)?src.incomeW:Array(12).fill(0)).slice(),  // 太太收入沿用
+    accountA: src.accountA.map(it=>({id:uid(), name:it.name, budget:it.budget, actual:a12(), nature:it.nature||"", pay:it.pay||"", card:it.card||"", owner:it.owner||""})),
+    accountB: src.accountB.map(it=>({id:uid(), name:it.name, annual:it.annual, spent:a12(), pay:it.pay||"", card:it.card||"", owner:it.owner||""})), // 額度跨年度重新計算
     accountC: src.accountC.map(it=>({id:uid(), name:it.name, amount:a12(), ...(it.locked?{locked:true}:{}), ...(it.auto?{auto:it.auto}:{})})),
     bonuses: (src.bonuses||[]).map(b=>({id:uid(), name:b.name, amount:b.amount, month:b.month})), // 獎金沿用（金額多半相近，可再微調）
   };
@@ -1050,7 +1166,7 @@ document.getElementById("btnClearYear").addEventListener("click", ()=>{
   const yr = state.currentYear;
   if(!confirm(`確定要清空「${yr} 年度」全部資料嗎？\n\n會刪除這個年度 12 個月的所有項目與金額，此動作無法復原。\n（其他年度不受影響）`)) return;
   if(!confirm(`再次確認：真的要清空 ${yr} 年度嗎？`)) return;
-  state.years[yr] = {startMonth: curYear().startMonth, income:Array(12).fill(0), accountA:[], accountB:[], accountC:[], bonuses:[]};
+  state.years[yr] = {startMonth: curYear().startMonth, income:Array(12).fill(0), incomeW:Array(12).fill(0), accountA:[], accountB:[], accountC:[], bonuses:[]};
   ensureLockedC(state.years[yr]);
   state.ui.monthIndex = 0; save(); render();
   toast(yr+" 年度已清空");
@@ -1096,14 +1212,15 @@ document.body.addEventListener("input", e=>{
   else if(f==="nature"){ it.nature = inp.value; inp.className = "tag-sel nat-"+(inp.value||"none"); }
   else if(f==="pay"){ it.pay = inp.value; inp.className = "tag-sel pay-"+(inp.value||"none"); const ci = tr.querySelector(".card-in"); if(ci) ci.style.display = inp.value==="card" ? "" : "none"; }
   else if(f==="card"){ it.card = inp.value; }
+  else if(f==="owner"){ it.owner = inp.value; save(); renderMemberBar(); renderA(); renderB(); return; }
   save();
   // light live-update without full re-render (keep focus)
-  if(f==="actual"){ renderKpis(); document.getElementById("sumA").textContent = money(y.accountA.reduce((s,x)=>s+(x.actual[i]||0),0)); refreshDiff(tr, it, i); }
-  else if(f==="budget"){ document.getElementById("sumAbudget").textContent = money(sumAbudget(y)); refreshDiff(tr, it, i); updateSurplusRow(); }
+  if(f==="actual"){ renderKpis(); document.getElementById("sumA").textContent = money(shownA().reduce((s,x)=>s+(x.actual[i]||0),0)); refreshDiff(tr, it, i); }
+  else if(f==="budget"){ document.getElementById("sumAbudget").textContent = money(shownA().reduce((s,x)=>s+(+x.budget||0),0)); refreshDiff(tr, it, i); updateSurplusRow(); }
   else if(f==="annual"){
     const allocCell = tr.querySelector(".num-in.ro"); if(allocCell) allocCell.value = money((+inp.value||0)/12);
-    document.getElementById("sumBannual").textContent = money(sumBannual(y));
-    document.getElementById("sumBalloc").textContent = money(sumBalloc(y));
+    document.getElementById("sumBannual").textContent = money(shownB().reduce((s,x)=>s+(+x.annual||0),0));
+    document.getElementById("sumBalloc").textContent = money(shownB().reduce((s,x)=>s+(+x.annual||0)/12,0));
     renderCardsB(); renderKpis(); updateSurplusRow();
   }
   else if(f==="spent"){ renderCardsB(); }
@@ -1156,6 +1273,8 @@ document.getElementById("fileImport").addEventListener("change", e=>{
       state = obj; state._seq = state._seq||0;
       if(!state.ui) state.ui={monthIndex:0};
       if(!state.years[state.currentYear]) state.currentYear = Object.keys(state.years)[0];
+      if(state.familyMode===undefined) state.familyMode=false;
+      if(!state.ui.memberFilter) state.ui.memberFilter="all";
       Object.values(state.years).forEach(yy=>{ ensureLockedC(yy); ensureItemFields(yy); });
       save(); render(); toast("匯入成功");
     }catch(err){ alert("匯入失敗:"+err.message); }
@@ -1169,6 +1288,10 @@ document.body.addEventListener("change", e=>{
   const el = e.target;
   if(el.id==="incomeInput"){
     curYear().income[state.ui.monthIndex] = +el.value||0;
+    save(); render();
+  } else if(el.id==="incomeInputW"){
+    const y=curYear(); if(!Array.isArray(y.incomeW)) y.incomeW=Array(12).fill(0);
+    y.incomeW[state.ui.monthIndex] = +el.value||0;
     save(); render();
   } else if(el.id==="cmpRate"){
     state.cmpRate = +el.value||0; save(); renderAnnual();
